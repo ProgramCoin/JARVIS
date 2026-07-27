@@ -1,0 +1,21 @@
+:root {
+    --color-background: #020711;
+    --color-panel: rgba(3, 20, 35, 0.72);
+    --color-cyan: #35e7ff;
+    --color-cyan-bright: #92f5ff;
+    --color-cyan-muted: rgba(53, 231, 255, 0.25);
+    --color-text: #d9fbff;
+    --color-text-muted: #72aeb8;
+    --color-success: #55ffb2;
+    --color-border: rgba(53, 231, 255, 0.28);
+
+    --font-interface:
+        "Segoe UI",
+        "Trebuchet MS",
+        Arial,
+        sans-serif;
+
+    --glow-small: 0 0 8px rgba(53, 231, 255, 0.65);
+    --glow-medium: 0 0 18px rgba(53, 231, 255, 0.55);
+    --glow-large: 0 0 42px rgba(53, 231, 255, 0.45);
+}

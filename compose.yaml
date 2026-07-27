@@ -1,0 +1,63 @@
+services:
+  jarvis:
+    build:
+      context: ./core
+      dockerfile: Dockerfile
+
+    container_name: jarvis
+
+    ports:
+      - "9000:8000"
+
+    environment:
+      LLM_BASE_URL: http://jarvis-llm:8080/v1
+      LLM_MODEL: Qwen3-4B-Instruct-2507
+
+    depends_on:
+      jarvis-llm:
+        condition: service_started
+
+    restart: unless-stopped
+
+  jarvis-llm:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda13
+
+    container_name: jarvis-llm
+
+    ports:
+      - "8080:8080"
+
+    volumes:
+      - huggingface-cache:/root/.cache/huggingface
+
+    command:
+      - "-hf"
+      - "unsloth/Qwen3-4B-Instruct-2507-GGUF:UD-Q4_K_XL"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8080"
+      - "--ctx-size"
+      - "8192"
+      - "--n-gpu-layers"
+      - "20"
+      - "--parallel"
+      - "1"
+
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities:
+                - gpu
+
+    restart: unless-stopped
+
+volumes:
+  huggingface-cache:
