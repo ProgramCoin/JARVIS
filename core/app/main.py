@@ -10,6 +10,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
 
+# Map API imports
+from intelligence.routes import router as maps_router
+
+
+# Intelligence API imports
+from intelligence.news.routes import (
+    router as news_intelligence_router,
+)
+
+
 # Data validation imports
 from pydantic import BaseModel, Field
 
@@ -25,6 +35,13 @@ app = FastAPI(
     version="0.2.0",
 )
 
+app.include_router(
+    maps_router,
+)
+
+app.include_router(
+    news_intelligence_router,
+)
 
 # Allow Cortex to communicate with Core during development
 app.add_middleware(

@@ -1,0 +1,155 @@
+/* Main top status bar */
+.status-bar {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: var(--status-bar-height);
+    padding: 0 var(--space-6);
+
+    border-bottom:
+        none;
+
+    background:
+        transparent;
+
+    backdrop-filter:
+        none;
+
+    -webkit-backdrop-filter:
+        none;
+}
+
+
+/* JARVIS name and emblem group */
+.status-bar__identity {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+
+/* Small rotating-style JARVIS mark */
+.status-bar__mark {
+    width: 12px;
+    height: 12px;
+
+    border: 2px solid var(--color-cyan);
+
+    box-shadow: var(--glow-small);
+
+    transform: rotate(45deg);
+}
+
+
+/* Main JARVIS heading */
+.status-bar__title {
+    margin: 0;
+
+    color: var(--color-cyan-bright);
+
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.42rem;
+
+    text-shadow: var(--glow-small);
+}
+
+
+/* Core version label */
+.status-bar__version {
+    display: block;
+
+    margin-top: var(--space-1);
+
+    color: var(--color-text-muted);
+
+    font-size: 0.55rem;
+    letter-spacing: 0.12rem;
+    text-transform: uppercase;
+}
+
+
+/* Status metric container */
+.status-bar__metrics {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+}
+
+
+/* One individual status metric */
+.status-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+
+/* Status metric name */
+.status-metric__label {
+    color: var(--color-text-muted);
+
+    font-size: 0.62rem;
+    letter-spacing: 0.16rem;
+    text-transform: uppercase;
+}
+
+
+/* Status metric value */
+.status-metric__value {
+    color: var(--color-text);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+}
+
+
+/* Core connection is being checked */
+.status-metric__value--checking {
+    color: var(--color-warning);
+
+    text-shadow:
+        0 0 8px rgba(255, 214, 107, 0.55);
+}
+
+
+/* Core is online */
+.status-metric__value--online {
+    color: var(--color-success);
+
+    text-shadow: var(--glow-success);
+}
+
+
+/* Core is offline */
+.status-metric__value--offline {
+    color: var(--color-danger);
+
+    text-shadow: var(--glow-danger);
+}
+
+
+/* Smaller status bar layout */
+@media (max-width: 760px) {
+    .status-bar {
+        align-items: flex-start;
+        gap: var(--space-4);
+
+        padding:
+            var(--space-4) var(--space-4);
+    }
+
+    .status-bar__metrics {
+        gap: var(--space-3);
+    }
+
+    .status-metric:nth-child(-n + 2) {
+        display: none;
+    }
+}

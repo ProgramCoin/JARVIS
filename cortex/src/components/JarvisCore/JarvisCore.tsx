@@ -1,51 +1,55 @@
+// Reactor components
+import Reactor from "./Reactor";
+import StatusDisplay from "./StatusDisplay";
+import TelemetryPanel from "./TelemetryPanel";
+import ServicesPanel from "./ServicesPanel";
+
+
+// Component styles
+import "./jarvis-core.css";
+
+
+// Operational states supported by the JARVIS reactor
 export type JarvisState =
-    | "offline"
     | "idle"
     | "listening"
     | "thinking"
+    | "executing"
     | "speaking"
-    | "executing";
+    | "error"
+    | "offline";
 
+
+// Props accepted by the JARVIS core
 type JarvisCoreProps = {
     state?: JarvisState;
     message?: string;
 };
 
+
+// Display the central JARVIS reactor and operational state
 export default function JarvisCore({
     state = "idle",
-    message = "Awaiting your command.",
+    message,
 }: JarvisCoreProps) {
     return (
-        <section className="jarvis-core-section">
-            <div className="jarvis-core" data-state={state}>
-                <div
-                    className="jarvis-core__ring jarvis-core__ring--outer"
-                    aria-hidden="true"
-                />
-                <div
-                    className="jarvis-core__ring jarvis-core__ring--middle"
-                    aria-hidden="true"
-                />
-                <div
-                    className="jarvis-core__ring jarvis-core__ring--inner"
-                    aria-hidden="true"
-                />
+        <section
+            className={`jarvis-core jarvis-core--${state}`}
+            aria-label={`JARVIS core status: ${state}`}
+        >
+            <div className="jarvis-core__interface">
+                <TelemetryPanel />
 
                 <div className="jarvis-core__center">
-                    <p className="jarvis-core__name">J.A.R.V.I.S.</p>
-                </div>
-            </div>
+                    <Reactor state={state} />
 
-            <div className="jarvis-state">
-                <div className="jarvis-state__status">
-                    <span
-                        className="jarvis-state__indicator"
-                        aria-hidden="true"
+                    <StatusDisplay
+                        state={state}
+                        message={message}
                     />
-                    <span>{state}</span>
                 </div>
 
-                <p className="jarvis-state__message">{message}</p>
+                <ServicesPanel />
             </div>
         </section>
     );

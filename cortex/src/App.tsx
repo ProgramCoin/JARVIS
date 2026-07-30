@@ -1,5 +1,15 @@
+// Main JARVIS page
 import Home from "./pages/Home";
 
-export default function App() {
+
+// Global application styles
+import "./App.css";
+
+
+// Root Cortex application
+function App() {
   return <Home />;
 }
+
+
+export default App;

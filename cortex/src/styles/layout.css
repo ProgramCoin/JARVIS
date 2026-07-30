@@ -1,0 +1,422 @@
+/* Main JARVIS application shell */
+.jarvis-shell {
+    position: relative;
+
+    display: grid;
+    grid-template-rows:
+        var(--status-bar-height) minmax(0, 1fr) auto;
+
+    width: 100%;
+    height: 100vh;
+    min-height: 0;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(circle at center,
+            rgba(12, 79, 108, 0.18),
+            transparent 48%),
+        var(--color-background);
+}
+
+
+/* Background grid overlay */
+.jarvis-shell::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    background-image:
+        linear-gradient(rgba(53, 231, 255, 0.035) 1px,
+            transparent 1px),
+        linear-gradient(90deg,
+            rgba(53, 231, 255, 0.035) 1px,
+            transparent 1px);
+
+    background-size: 42px 42px;
+
+    content: "";
+    pointer-events: none;
+}
+
+
+/* Animated scanning overlay */
+.jarvis-shell::after {
+    position: absolute;
+    top: -100%;
+    right: 0;
+    left: 0;
+    z-index: 0;
+
+    height: 100%;
+
+    background:
+        linear-gradient(transparent,
+            rgba(53, 231, 255, 0.025),
+            transparent);
+
+    animation:
+        scan-line 8s linear infinite;
+
+    content: "";
+    pointer-events: none;
+}
+
+
+/* Main content region */
+.jarvis-main {
+    position: relative;
+    z-index: 1;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+
+/* Workspace containing all animated interface layers */
+.jarvis-workspace {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+
+/* Contained map feature workspace */
+.jarvis-map-layer {
+    position: absolute;
+    top: var(--space-5);
+    right: clamp(240px, 18vw, 330px);
+    bottom: var(--space-5);
+    left: var(--space-5);
+    z-index: 1;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+
+    border:
+        1px solid rgba(53, 231, 255, 0.22);
+
+    border-radius: 14px;
+
+    background:
+        rgba(3, 14, 22, 0.88);
+
+    box-shadow:
+        inset 0 0 35px rgba(53, 231, 255, 0.05),
+        0 0 28px rgba(0, 0, 0, 0.35);
+
+    opacity: 0;
+    transform:
+        translateY(18px) scale(0.94);
+
+    pointer-events: none;
+
+    transition:
+        opacity 600ms ease,
+        transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Visible Map Mode state */
+.jarvis-map-layer--active {
+    opacity: 1;
+    transform:
+        translateY(0) scale(1);
+
+    pointer-events: auto;
+}
+
+
+/* Three-column mission-control dashboard */
+.jarvis-dashboard {
+    position: relative;
+    z-index: 2;
+
+    display: grid;
+    grid-template-columns:
+        minmax(var(--panel-min-width),
+            var(--panel-max-width)) minmax(340px, 1fr) minmax(var(--panel-min-width),
+            var(--panel-max-width));
+
+    grid-template-rows: minmax(0, 1fr);
+
+    gap: var(--space-5);
+
+    width: min(100%, var(--content-max-width));
+    height: 100%;
+    min-height: 0;
+
+    margin: 0 auto;
+    padding: var(--space-5);
+
+    overflow: hidden;
+}
+
+
+/* Animate the standard dashboard panels */
+.jarvis-dashboard>.chat-history,
+.jarvis-dashboard>.activity-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+
+    transition:
+        opacity 350ms ease,
+        transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0ms linear;
+}
+
+
+/* Move the left dashboard panel away during Map Mode */
+.jarvis-workspace--map-active .jarvis-dashboard>.chat-history {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-40px);
+
+    pointer-events: none;
+
+    transition:
+        opacity 350ms ease,
+        transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0ms linear 650ms;
+}
+
+
+/* Move the right dashboard panel away during Map Mode */
+.jarvis-workspace--map-active .jarvis-dashboard>.activity-panel {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(40px);
+
+    pointer-events: none;
+
+    transition:
+        opacity 350ms ease,
+        transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0ms linear 650ms;
+}
+
+
+/* Center region containing the animated core */
+.jarvis-dashboard__core {
+    position: relative;
+    z-index: 3;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: visible;
+
+    transition:
+        transform 950ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 500ms ease;
+}
+
+
+/* Move and resize the reactor during Map Mode */
+.jarvis-dashboard__core--map-active {
+    transform:
+        translateX(min(31vw, 520px)) scale(0.76);
+
+    transform-origin: center;
+}
+
+
+/* Allow interaction with the map beneath the dashboard */
+.jarvis-workspace--map-active .jarvis-dashboard {
+    pointer-events: none;
+}
+
+
+/* Keep the reactor layer available above the map */
+.jarvis-workspace--map-active .jarvis-dashboard__core {
+    pointer-events: auto;
+}
+
+/* Animate the internal reactor side panels */
+.jarvis-core .telemetry-panel,
+.jarvis-core .services-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+
+    transition:
+        opacity 300ms ease,
+        transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0ms linear;
+}
+
+
+/* Hide the telemetry panel during Map Mode */
+.jarvis-workspace--map-active .jarvis-core .telemetry-panel {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-60px);
+
+    pointer-events: none;
+
+    transition:
+        opacity 300ms ease,
+        transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0ms linear 650ms;
+}
+
+
+/* Hide the services panel during Map Mode */
+.jarvis-workspace--map-active .jarvis-core .services-panel {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(60px);
+
+    pointer-events: none;
+
+    transition:
+        opacity 300ms ease,
+        transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0ms linear 650ms;
+}
+
+
+/* Collapse the reactor layout to the center column during Map Mode */
+.jarvis-workspace--map-active .jarvis-core__interface {
+    grid-template-columns: minmax(360px, 430px);
+    justify-content: center;
+}
+
+
+/* Temporary interface mode controls */
+.jarvis-mode-controls {
+    position: absolute;
+    right: var(--space-5);
+    bottom: var(--space-5);
+    z-index: 4;
+}
+
+
+/* Temporary mode button */
+.jarvis-mode-controls button {
+    padding: 10px 16px;
+
+    border: 1px solid rgba(88, 223, 248, 0.7);
+    border-radius: 6px;
+
+    background: rgba(3, 17, 29, 0.9);
+    color: #c9f8ff;
+
+    cursor: pointer;
+
+    transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease;
+}
+
+
+/* Temporary mode button hover state */
+.jarvis-mode-controls button:hover {
+    border-color: rgba(134, 240, 255, 0.95);
+    background: rgba(16, 67, 91, 0.95);
+    transform: translateY(-1px);
+}
+
+
+/* Tablet mission-control layout */
+@media (max-width: 1180px) {
+    .jarvis-dashboard {
+        grid-template-columns:
+            minmax(240px, 0.85fr) minmax(340px, 1.4fr);
+    }
+
+
+    .activity-panel {
+        grid-column: 1 / -1;
+
+        min-height: 180px;
+        max-height: 240px;
+    }
+
+
+    /* Move and resize the reactor during Map Mode */
+    .jarvis-dashboard__core--map-active {
+        transform:
+            translateX(min(38vw, 650px)) scale(0.68);
+
+        transform-origin: center;
+    }
+}
+
+
+/* Mobile mission-control layout */
+@media (max-width: 760px) {
+    .jarvis-shell {
+        grid-template-rows:
+            auto minmax(0, 1fr) auto;
+
+        min-height: 100dvh;
+
+        overflow: auto;
+    }
+
+
+    .jarvis-main {
+        overflow: visible;
+    }
+
+
+    .jarvis-workspace {
+        min-height: 100%;
+        overflow: visible;
+    }
+
+
+    .jarvis-dashboard {
+        display: flex;
+        flex-direction: column;
+
+        height: auto;
+        min-height: 100%;
+
+        padding: var(--space-4);
+    }
+
+
+    .jarvis-dashboard__core {
+        order: -1;
+
+        min-height: 380px;
+    }
+
+
+    .chat-history,
+    .activity-panel {
+        min-height: 280px;
+        max-height: 420px;
+    }
+
+
+    .jarvis-dashboard__core--map-active {
+        position: absolute;
+        top: var(--space-4);
+        right: var(--space-4);
+
+        width: 220px;
+        min-height: 220px;
+
+        transform: scale(0.58);
+        transform-origin: top right;
+
+        z-index: 3;
+    }
+}

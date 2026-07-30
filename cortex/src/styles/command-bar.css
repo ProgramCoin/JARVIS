@@ -1,0 +1,168 @@
+/* Bottom command interface */
+.command-bar {
+    position: relative;
+    z-index: 2;
+
+    padding:
+        var(--space-4) var(--space-6) var(--space-5);
+
+    border-top: var(--border-thin);
+
+    background:
+        linear-gradient(180deg,
+            rgba(2, 10, 18, 0.5),
+            rgba(2, 10, 18, 0.95));
+
+    backdrop-filter: blur(16px);
+}
+
+
+/* Command input and action button container */
+.command-bar__form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+
+    width: min(960px, 100%);
+    margin: 0 auto;
+
+    border: var(--border-thin);
+
+    background: var(--color-panel-strong);
+
+    box-shadow:
+        inset 0 0 22px rgba(53, 231, 255, 0.05),
+        0 0 24px rgba(0, 0, 0, 0.28);
+
+    backdrop-filter: blur(14px);
+}
+
+
+/* Main text command input */
+.command-bar__input {
+    min-width: 0;
+
+    padding:
+        17px var(--space-5);
+
+    border: 0;
+    outline: 0;
+
+    background: transparent;
+    color: var(--color-text);
+
+    letter-spacing: 0.06rem;
+}
+
+
+/* Command input placeholder */
+.command-bar__input::placeholder {
+    color: var(--color-text-muted);
+}
+
+
+/* Disabled command input */
+.command-bar__input:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+
+/* Execute button */
+.command-bar__button {
+    padding: 0 26px;
+
+    border: 0;
+    border-left: var(--border-thin);
+
+    background:
+        rgba(53, 231, 255, 0.08);
+
+    color: var(--color-cyan-bright);
+
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18rem;
+    text-transform: uppercase;
+
+    transition:
+        background var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+
+/* Execute button hover state */
+.command-bar__button:hover:not(:disabled) {
+    background:
+        rgba(53, 231, 255, 0.16);
+
+    box-shadow:
+        inset 0 0 20px rgba(53, 231, 255, 0.12);
+}
+
+
+/* Disabled execute button */
+.command-bar__button:disabled {
+    cursor: wait;
+    opacity: 0.55;
+}
+
+
+/* Mobile command interface */
+@media (max-width: 760px) {
+    .command-bar {
+        padding: var(--space-4);
+    }
+
+    .command-bar__button {
+        padding: 0 var(--space-4);
+    }
+}
+
+
+/* .command-bar {
+    padding: 20px 32px 28px;
+}
+
+.command-bar__form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    width: min(960px, 100%);
+    margin: 0 auto;
+    border: 1px solid var(--color-border);
+    background: rgba(2, 15, 28, 0.84);
+    box-shadow:
+        inset 0 0 22px rgba(53, 231, 255, 0.05),
+        0 0 24px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(14px);
+}
+
+.command-bar__input {
+    min-width: 0;
+    padding: 17px 20px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--color-text);
+    letter-spacing: 0.06rem;
+}
+
+.command-bar__input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.command-bar__button {
+    padding: 0 26px;
+    border: 0;
+    border-left: 1px solid var(--color-border);
+    background: rgba(53, 231, 255, 0.08);
+    color: var(--color-cyan-bright);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18rem;
+    text-transform: uppercase;
+}
+
+.command-bar__button:hover {
+    background: rgba(53, 231, 255, 0.16);
+    box-shadow: inset 0 0 20px rgba(53, 231, 255, 0.12);
+}*/

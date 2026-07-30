@@ -1,0 +1,305 @@
+/* Shared side-panel appearance */
+.hud-panel {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+
+    border: var(--border-thin);
+    border-radius: var(--radius-small);
+
+    background:
+        linear-gradient(180deg,
+            rgba(5, 20, 32, 0.88),
+            rgba(2, 10, 18, 0.76));
+
+    box-shadow:
+        inset 0 0 30px rgba(53, 231, 255, 0.035),
+        0 0 24px rgba(0, 180, 255, 0.05);
+
+    backdrop-filter: blur(12px);
+}
+
+
+/* Decorative illuminated line above each panel */
+.hud-panel::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 72px;
+    height: 2px;
+
+    background: var(--color-cyan);
+
+    box-shadow: var(--glow-small);
+
+    content: "";
+}
+
+
+/* Shared panel heading */
+.hud-panel__header {
+    flex: 0 0 auto;
+
+    padding:
+        var(--space-4) var(--space-5);
+
+    border-bottom: var(--border-thin);
+
+    background:
+        rgba(4, 20, 33, 0.38);
+}
+
+
+/* Small panel category */
+.hud-panel__eyebrow {
+    display: block;
+
+    margin-bottom: var(--space-1);
+
+    color: var(--color-text-muted);
+
+    font-size: 0.62rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+
+/* Main panel heading */
+.hud-panel__title {
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+
+/* Empty panel message */
+.hud-panel__empty {
+    margin: auto;
+
+    padding: var(--space-6);
+
+    color: var(--color-text-muted);
+
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    text-align: center;
+}
+
+
+/* Scrollable conversation history */
+.chat-history__messages {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-4);
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    padding: var(--space-4);
+
+    scrollbar-color:
+        var(--color-border-strong) transparent;
+
+    scrollbar-width: thin;
+}
+
+
+/* One complete user request and JARVIS reply */
+.chat-conversation {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    min-width: 0;
+
+    padding-bottom: var(--space-4);
+
+    border-bottom:
+        1px solid rgba(53, 231, 255, 0.08);
+}
+
+
+/* Remove divider from the final visible exchange */
+.chat-conversation:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+
+/* Individual conversation message */
+.chat-message {
+    position: relative;
+
+    flex: 0 0 auto;
+
+    min-width: 0;
+
+    padding: var(--space-4);
+
+    border-left:
+        2px solid var(--color-cyan-muted);
+
+    background:
+        rgba(4, 22, 33, 0.52);
+
+    transition:
+        background var(--duration-fast) var(--ease-standard),
+        transform var(--duration-fast) var(--ease-standard);
+}
+
+
+/* Slight movement when hovering a message */
+.chat-message:hover {
+    background:
+        rgba(7, 31, 48, 0.65);
+
+    transform: translateX(2px);
+}
+
+
+/* User message accent */
+.chat-message--user {
+    border-left-color:
+        rgba(77, 159, 255, 0.72);
+
+    background:
+        rgba(19, 43, 70, 0.48);
+}
+
+
+/* JARVIS message accent */
+.chat-message--jarvis {
+    border-left-color:
+        rgba(85, 255, 178, 0.68);
+
+    background:
+        rgba(8, 43, 37, 0.4);
+}
+
+
+/* Message metadata row */
+.chat-message__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+
+    margin-bottom: var(--space-2);
+}
+
+
+/* Message sender name */
+.chat-message__role {
+    color: var(--color-cyan-bright);
+
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+
+/* Give user messages a blue identity label */
+.chat-message--user .chat-message__role {
+    color: var(--color-blue);
+}
+
+
+/* Give JARVIS messages a green identity label */
+.chat-message--jarvis .chat-message__role {
+    color: var(--color-success);
+}
+
+
+/* Message timestamp */
+.chat-message__time {
+    flex-shrink: 0;
+
+    color: var(--color-text-muted);
+
+    font-family: var(--font-monospace);
+    font-size: 0.58rem;
+}
+
+
+/* Message body */
+.chat-message__content {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+
+    font-size: 0.84rem;
+    line-height: 1.65;
+
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+
+/* Streaming response cursor */
+.chat-message__cursor {
+    display: inline-block;
+
+    width: 0.42rem;
+    height: 1em;
+
+    margin-left: var(--space-1);
+
+    vertical-align: text-bottom;
+
+    background: var(--color-cyan);
+
+    box-shadow: var(--glow-small);
+
+    animation:
+        jarvis-cursor-blink 0.8s infinite;
+}
+
+
+/* WebKit conversation scrollbar */
+.chat-history__messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+
+/* WebKit scrollbar track */
+.chat-history__messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+/* WebKit scrollbar handle */
+.chat-history__messages::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+
+    background:
+        var(--color-border-strong);
+}
+
+
+/* WebKit scrollbar handle hover */
+.chat-history__messages::-webkit-scrollbar-thumb:hover {
+    background:
+        var(--color-cyan-muted);
+}

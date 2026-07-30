@@ -1,0 +1,400 @@
+/* Extended target-intelligence layout */
+.jarvis-map__intel {
+    width: min(410px, calc(100% - 44px));
+    max-height: calc(100% - 44px);
+    overflow: hidden;
+}
+
+
+/* Keep intelligence content above panel decoration */
+.jarvis-map__briefing,
+.jarvis-map__feed,
+.jarvis-map__intel-grid {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* Shared section header */
+.jarvis-map__section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 8px;
+
+    color: rgba(128, 231, 243, 0.56);
+
+    font-size: 8px;
+    font-weight: 700;
+
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+
+.jarvis-map__section-heading span:last-child {
+    overflow: hidden;
+
+    max-width: 55%;
+
+    color: rgba(145, 238, 248, 0.42);
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* Intelligence summary */
+.jarvis-map__briefing {
+    margin-bottom: 12px;
+    padding: 11px;
+
+    border: 1px solid rgba(53, 231, 255, 0.1);
+
+    background:
+        linear-gradient(135deg,
+            rgba(53, 231, 255, 0.045),
+            transparent 54%),
+        rgba(0, 8, 14, 0.36);
+}
+
+
+.jarvis-map__brief {
+    margin: 0;
+
+    color: rgba(205, 248, 252, 0.8);
+
+    font-size: 10px;
+    line-height: 1.55;
+
+    letter-spacing: 0.025em;
+}
+
+
+/* Activity and confidence metrics */
+.jarvis-map__summary-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    margin-top: 10px;
+}
+
+
+.jarvis-map__summary-metrics>div {
+    display: grid;
+    gap: 4px;
+
+    padding: 8px 9px;
+
+    border: 1px solid rgba(53, 231, 255, 0.08);
+
+    background: rgba(53, 231, 255, 0.025);
+}
+
+
+.jarvis-map__summary-metrics span {
+    color: rgba(139, 211, 221, 0.48);
+
+    font-size: 7px;
+    font-weight: 700;
+
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+
+.jarvis-map__summary-metrics strong {
+    color: rgba(219, 252, 255, 0.94);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+
+/* Activity-level emphasis */
+.jarvis-map__activity--low {
+    color: rgba(125, 238, 255, 0.82) !important;
+}
+
+
+.jarvis-map__activity--moderate {
+    color: rgba(255, 205, 109, 0.92) !important;
+}
+
+
+.jarvis-map__activity--high {
+    color: rgba(255, 128, 128, 0.94) !important;
+
+    text-shadow: 0 0 9px rgba(255, 79, 79, 0.22);
+}
+
+
+/* Summary categories */
+.jarvis-map__categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+
+    margin-top: 9px;
+}
+
+
+.jarvis-map__categories span {
+    padding: 4px 6px;
+
+    border: 1px solid rgba(53, 231, 255, 0.11);
+
+    background: rgba(53, 231, 255, 0.035);
+    color: rgba(159, 239, 247, 0.68);
+
+    font-size: 7px;
+    font-weight: 700;
+
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+
+/* Loading, empty and error states */
+.jarvis-map__intel-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: rgba(168, 235, 242, 0.62);
+
+    font-size: 9px;
+    line-height: 1.45;
+
+    letter-spacing: 0.05em;
+}
+
+
+.jarvis-map__intel-message--error {
+    color: rgba(255, 157, 157, 0.82);
+}
+
+
+.jarvis-map__loading-dot {
+    width: 6px;
+    height: 6px;
+
+    flex: 0 0 auto;
+
+    border-radius: 50%;
+
+    background: rgba(78, 239, 255, 0.94);
+
+    box-shadow: 0 0 9px rgba(53, 231, 255, 0.72);
+
+    animation: jarvis-intelligence-loading 900ms ease-in-out infinite;
+}
+
+
+/* Intelligence feed */
+.jarvis-map__feed {
+    margin-bottom: 12px;
+}
+
+
+.jarvis-map__feed-list {
+    display: grid;
+    gap: 6px;
+
+    max-height: 240px;
+    padding-right: 3px;
+
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+    scrollbar-color:
+        rgba(53, 231, 255, 0.28) rgba(1, 9, 15, 0.28);
+}
+
+
+.jarvis-map__report {
+    position: relative;
+
+    display: grid;
+    gap: 5px;
+
+    padding: 9px 10px 9px 12px;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(53, 231, 255, 0.09);
+
+    background:
+        linear-gradient(90deg,
+            rgba(53, 231, 255, 0.035),
+            transparent 46%),
+        rgba(0, 8, 14, 0.42);
+
+    color: inherit;
+    text-decoration: none;
+
+    transition:
+        border-color 150ms ease,
+        background 150ms ease,
+        transform 150ms ease;
+}
+
+
+.jarvis-map__report::before {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    top: 0;
+    bottom: 0;
+
+    width: 2px;
+
+    background: rgba(86, 230, 255, 0.72);
+}
+
+
+.jarvis-map__report:hover {
+    border-color: rgba(53, 231, 255, 0.28);
+
+    background:
+        linear-gradient(90deg,
+            rgba(53, 231, 255, 0.08),
+            transparent 56%),
+        rgba(0, 12, 19, 0.62);
+
+    transform: translateX(2px);
+}
+
+
+.jarvis-map__report-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    min-width: 0;
+
+    color: rgba(143, 220, 229, 0.48);
+
+    font-size: 7px;
+    font-weight: 700;
+
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+
+.jarvis-map__severity {
+    color: rgba(125, 239, 255, 0.78);
+}
+
+
+.jarvis-map__report>strong {
+    display: -webkit-box;
+
+    overflow: hidden;
+
+    color: rgba(218, 251, 254, 0.88);
+
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    letter-spacing: 0.025em;
+
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+
+.jarvis-map__report-categories {
+    overflow: hidden;
+
+    color: rgba(127, 211, 221, 0.44);
+
+    font-size: 7px;
+
+    letter-spacing: 0.08em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+
+/* Severity colors */
+.jarvis-map__report--advisory::before {
+    background: rgba(93, 176, 255, 0.9);
+}
+
+
+.jarvis-map__report--advisory .jarvis-map__severity {
+    color: rgba(133, 199, 255, 0.94);
+}
+
+
+.jarvis-map__report--important::before {
+    background: rgba(255, 188, 79, 0.94);
+}
+
+
+.jarvis-map__report--important .jarvis-map__severity {
+    color: rgba(255, 204, 118, 0.96);
+}
+
+
+.jarvis-map__report--critical::before {
+    background: rgba(255, 84, 84, 0.96);
+}
+
+
+.jarvis-map__report--critical .jarvis-map__severity {
+    color: rgba(255, 126, 126, 0.98);
+}
+
+
+/* Loading animation */
+@keyframes jarvis-intelligence-loading {
+
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: scale(0.78);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+}
+
+
+/* Compact layout on smaller screens */
+@media (max-width: 760px) {
+    .jarvis-map__intel {
+        max-height: min(66vh, 560px);
+
+        overflow-y: auto;
+    }
+
+    .jarvis-map__feed-list {
+        max-height: 180px;
+    }
+}
+
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+
+    .jarvis-map__loading-dot,
+    .jarvis-map__report {
+        animation: none;
+        transition: none;
+    }
+}

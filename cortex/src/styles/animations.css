@@ -53,3 +53,59 @@
         transform: translateY(100vh);
     }
 }
+
+/* Move a subtle scanner across the application */
+@keyframes scan-line {
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(200%);
+    }
+}
+
+
+/* Blink the streaming-response cursor */
+@keyframes jarvis-cursor-blink {
+
+    0%,
+    45% {
+        opacity: 1;
+    }
+
+    46%,
+    100% {
+        opacity: 0;
+    }
+}
+
+
+/* Pulse an active telemetry indicator */
+@keyframes activity-pulse {
+
+    0%,
+    100% {
+        box-shadow:
+            0 0 0 rgba(53, 231, 255, 0);
+    }
+
+    50% {
+        box-shadow:
+            0 0 14px rgba(53, 231, 255, 0.48);
+    }
+}
+
+
+/* Apply a subtle opacity pulse */
+@keyframes interface-pulse {
+
+    0%,
+    100% {
+        opacity: 0.72;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}

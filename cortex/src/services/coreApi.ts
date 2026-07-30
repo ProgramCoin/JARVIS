@@ -1,28 +1,47 @@
+// Shared Core API types
 import type {
     ChatResponse,
     CoreHealth,
+    JarvisStreamEvent,
 } from "../types/core";
 
-const CORE_API_URL =
-    import.meta.env.VITE_CORE_API_URL ?? "http://localhost:9000";
 
+// Read the Core API address from the Cortex environment
+const CORE_API_URL =
+    import.meta.env.VITE_CORE_API_URL ??
+    "http://localhost:9000";
+
+
+// Callbacks used while reading a streaming response
+type StreamCallbacks = {
+    onEvent: (event: JarvisStreamEvent) => void;
+    signal?: AbortSignal;
+};
+
+
+// Retrieve the current health of JARVIS Core
 export async function getCoreHealth(
     signal?: AbortSignal,
 ): Promise<CoreHealth> {
-    const response = await fetch(`${CORE_API_URL}/health`, {
-        method: "GET",
-        headers: {
-            Accept: "application/json",
+    const response = await fetch(
+        `${CORE_API_URL}/health`,
+        {
+            method: "GET",
+            headers: {
+                Accept: "application/json",
+            },
+            signal,
         },
-        signal,
-    });
+    );
 
+    // Reject unsuccessful health responses
     if (!response.ok) {
         throw new Error(
             `Core health check failed with status ${response.status}`,
         );
     }
 
+    // Read and validate the health response
     const data: unknown = await response.json();
 
     if (
@@ -35,7 +54,9 @@ export async function getCoreHealth(
         !("version" in data) ||
         typeof data.version !== "string"
     ) {
-        throw new Error("Core returned an invalid health response");
+        throw new Error(
+            "Core returned an invalid health response",
+        );
     }
 
     return {
@@ -45,25 +66,33 @@ export async function getCoreHealth(
     };
 }
 
+
+// Send a command and wait for one complete response
 export async function sendChatCommand(
     message: string,
 ): Promise<ChatResponse> {
-    const response = await fetch(`${CORE_API_URL}/chat`, {
-        method: "POST",
-        headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
+    const response = await fetch(
+        `${CORE_API_URL}/chat`,
+        {
+            method: "POST",
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                message,
+            }),
         },
-        body: JSON.stringify({
-            message,
-        }),
-    });
+    );
 
+    // Reject unsuccessful chat responses
     if (!response.ok) {
-        let errorMessage = `Core returned status ${response.status}`;
+        let errorMessage =
+            `Core returned status ${response.status}`;
 
         try {
-            const errorData: unknown = await response.json();
+            const errorData: unknown =
+                await response.json();
 
             if (
                 typeof errorData === "object" &&
@@ -74,12 +103,13 @@ export async function sendChatCommand(
                 errorMessage = errorData.detail;
             }
         } catch {
-            // Use the default error message.
+            // Keep the default error message
         }
 
         throw new Error(errorMessage);
     }
 
+    // Read and validate the completed response
     const data: unknown = await response.json();
 
     if (
@@ -88,10 +118,139 @@ export async function sendChatCommand(
         !("response" in data) ||
         typeof data.response !== "string"
     ) {
-        throw new Error("Core returned an invalid chat response");
+        throw new Error(
+            "Core returned an invalid chat response",
+        );
     }
 
     return {
         response: data.response,
     };
+}
+
+
+// Send a command and process live SSE events from Core
+export async function streamChatCommand(
+    message: string,
+    callbacks: StreamCallbacks,
+): Promise<void> {
+    const response = await fetch(
+        `${CORE_API_URL}/chat/stream`,
+        {
+            method: "POST",
+            headers: {
+                Accept: "text/event-stream",
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                message,
+            }),
+            signal: callbacks.signal,
+        },
+    );
+
+    // Reject unsuccessful streaming responses
+    if (!response.ok) {
+        let errorMessage =
+            `Core stream returned status ${response.status}`;
+
+        try {
+            const errorData: unknown =
+                await response.json();
+
+            if (
+                typeof errorData === "object" &&
+                errorData !== null &&
+                "detail" in errorData &&
+                typeof errorData.detail === "string"
+            ) {
+                errorMessage = errorData.detail;
+            }
+        } catch {
+            // Keep the default error message
+        }
+
+        throw new Error(errorMessage);
+    }
+
+    // Make sure the server returned a readable stream
+    if (!response.body) {
+        throw new Error(
+            "Core returned an empty response stream",
+        );
+    }
+
+    // Prepare to read the SSE response incrementally
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    let buffer = "";
+
+    // Read response chunks until Core closes the stream
+    while (true) {
+        const result = await reader.read();
+
+        if (result.done) {
+            break;
+        }
+
+        // Convert the incoming bytes into text
+        buffer += decoder.decode(result.value, {
+            stream: true,
+        });
+
+        // Separate complete SSE event blocks
+        const eventBlocks = buffer.split("\n\n");
+
+        buffer = eventBlocks.pop() ?? "";
+
+        // Parse each complete event block
+        for (const eventBlock of eventBlocks) {
+            const lines = eventBlock.split("\n");
+
+            const eventLine = lines.find((line) =>
+                line.startsWith("event:"),
+            );
+
+            const dataLines = lines.filter((line) =>
+                line.startsWith("data:"),
+            );
+
+            // Ignore malformed SSE blocks
+            if (!eventLine || dataLines.length === 0) {
+                continue;
+            }
+
+            // Read the event name
+            const eventType = eventLine
+                .slice("event:".length)
+                .trim();
+
+            // Combine the event data lines
+            const rawData = dataLines
+                .map((line) =>
+                    line.slice("data:".length).trimStart(),
+                )
+                .join("\n");
+
+            // Convert the JSON payload into an object
+            const eventData: unknown =
+                JSON.parse(rawData);
+
+            if (
+                typeof eventData !== "object" ||
+                eventData === null
+            ) {
+                throw new Error(
+                    "Core returned invalid stream event data",
+                );
+            }
+
+            // Send the parsed event back to the page
+            callbacks.onEvent({
+                type: eventType,
+                ...eventData,
+            } as JarvisStreamEvent);
+        }
+    }
 }

@@ -1,0 +1,1464 @@
+/* Central JARVIS core region */
+.jarvis-core {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+
+/* Reactor and status container */
+.jarvis-core__reactor-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-6);
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+}
+
+
+/* Main reactor */
+.reactor {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: clamp(230px, 27vw, 390px);
+    aspect-ratio: 1;
+
+    isolation: isolate;
+}
+
+
+/* Main JARVIS interface layout */
+.jarvis-core__interface {
+    position: relative;
+
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr) minmax(360px, 430px) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(1.25rem, 2vw, 2.5rem);
+
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+}
+
+
+/* Position the telemetry panel toward the reactor */
+.telemetry-panel {
+    justify-self: end;
+
+    width: min(270px, 100%);
+}
+
+
+/* Keep the reactor centered in the middle column */
+.jarvis-core__center {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    justify-self: center;
+
+    width: 100%;
+}
+
+
+/* Position the services panel toward the reactor */
+.services-panel {
+    justify-self: start;
+
+    width: min(270px, 100%);
+}
+
+
+/* Holographic hexagonal grid behind the reactor */
+.hex-grid {
+    position: absolute;
+    inset: -18%;
+
+    z-index: 0;
+
+    overflow: hidden;
+
+    border-radius: 50%;
+
+    opacity: 0.22;
+
+    pointer-events: none;
+
+    mask-image:
+        radial-gradient(circle,
+            #000 0%,
+            #000 34%,
+            rgba(0, 0, 0, 0.8) 52%,
+            transparent 76%);
+
+    transition:
+        opacity 240ms ease,
+        filter 240ms ease;
+}
+
+
+/* Repeating holographic hex pattern */
+.hex-grid__pattern {
+    position: absolute;
+    inset: -20%;
+
+    background-image:
+        linear-gradient(30deg,
+            rgba(53, 231, 255, 0.18) 12%,
+            transparent 12.5%,
+            transparent 87%,
+            rgba(53, 231, 255, 0.18) 87.5%,
+            rgba(53, 231, 255, 0.18)),
+        linear-gradient(150deg,
+            rgba(53, 231, 255, 0.18) 12%,
+            transparent 12.5%,
+            transparent 87%,
+            rgba(53, 231, 255, 0.18) 87.5%,
+            rgba(53, 231, 255, 0.18)),
+        linear-gradient(30deg,
+            rgba(53, 231, 255, 0.18) 12%,
+            transparent 12.5%,
+            transparent 87%,
+            rgba(53, 231, 255, 0.18) 87.5%,
+            rgba(53, 231, 255, 0.18)),
+        linear-gradient(150deg,
+            rgba(53, 231, 255, 0.18) 12%,
+            transparent 12.5%,
+            transparent 87%,
+            rgba(53, 231, 255, 0.18) 87.5%,
+            rgba(53, 231, 255, 0.18)),
+        linear-gradient(60deg,
+            rgba(53, 231, 255, 0.12) 25%,
+            transparent 25.5%,
+            transparent 75%,
+            rgba(53, 231, 255, 0.12) 75%,
+            rgba(53, 231, 255, 0.12));
+
+    background-position:
+        0 0,
+        0 0,
+        24px 42px,
+        24px 42px,
+        0 0;
+
+    background-size:
+        48px 84px;
+
+    filter:
+        drop-shadow(0 0 4px rgba(53, 231, 255, 0.2));
+
+    animation:
+        hex-grid-drift 18s linear infinite;
+}
+
+
+/* Soft fade across the holographic grid */
+.hex-grid__fade {
+    position: absolute;
+    inset: 0;
+
+    background:
+        radial-gradient(circle at center,
+            transparent 28%,
+            rgba(4, 16, 22, 0.16) 55%,
+            rgba(4, 16, 22, 0.9) 82%);
+}
+
+
+
+/* System telemetry panel */
+.telemetry-panel {
+    position: relative;
+
+    padding: 1.25rem;
+
+    border:
+        1px solid rgba(53, 231, 255, 0.28);
+
+    background:
+        linear-gradient(135deg,
+            rgba(8, 27, 35, 0.72),
+            rgba(3, 12, 18, 0.42));
+
+    box-shadow:
+        inset 0 0 24px rgba(53, 231, 255, 0.05),
+        0 0 32px rgba(53, 231, 255, 0.08);
+
+    backdrop-filter:
+        blur(12px);
+
+    clip-path:
+        polygon(0 12px,
+            12px 0,
+            100% 0,
+            100% calc(100% - 12px),
+            calc(100% - 12px) 100%,
+            0 100%);
+}
+
+
+/* Panel heading */
+.telemetry-panel__header {
+    margin-bottom: 1.25rem;
+}
+
+
+.telemetry-panel__eyebrow {
+    display: block;
+
+    margin-bottom: 0.25rem;
+
+    color:
+        rgba(53, 231, 255, 0.72);
+
+    font-size: 0.68rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+
+.telemetry-panel__title {
+    margin: 0;
+
+    color:
+        rgba(226, 253, 255, 0.96);
+
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+
+/* Telemetry metric collection */
+.telemetry-panel__metrics {
+    display: grid;
+    gap: 1rem;
+}
+
+/* Individual telemetry metric */
+.telemetry-row {
+    display: grid;
+    gap: 0.45rem;
+}
+
+
+.telemetry-row__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+
+.telemetry-row__label {
+    color:
+        rgba(180, 225, 231, 0.7);
+
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+
+.telemetry-row__value {
+    color:
+        rgba(225, 255, 255, 0.95);
+
+    font-family:
+        "Courier New",
+        monospace;
+
+    font-size: 0.76rem;
+}
+
+
+/* Metric progress track */
+.telemetry-row__track {
+    height: 3px;
+
+    overflow: hidden;
+
+    background:
+        rgba(53, 231, 255, 0.1);
+}
+
+
+/* Metric progress value */
+.telemetry-row__fill {
+    height: 100%;
+
+    background:
+        linear-gradient(90deg,
+            rgba(53, 231, 255, 0.45),
+            rgba(201, 252, 255, 0.95));
+
+    box-shadow:
+        0 0 8px rgba(53, 231, 255, 0.7);
+
+    transition:
+        width 500ms ease;
+}
+
+
+
+/* Active JARVIS services panel */
+.services-panel {
+    position: relative;
+
+    padding: 1.25rem;
+
+    border:
+        1px solid rgba(53, 231, 255, 0.28);
+
+    background:
+        linear-gradient(225deg,
+            rgba(8, 27, 35, 0.72),
+            rgba(3, 12, 18, 0.42));
+
+    box-shadow:
+        inset 0 0 24px rgba(53, 231, 255, 0.05),
+        0 0 32px rgba(53, 231, 255, 0.08);
+
+    backdrop-filter:
+        blur(12px);
+
+    clip-path:
+        polygon(0 0,
+            calc(100% - 12px) 0,
+            100% 12px,
+            100% 100%,
+            12px 100%,
+            0 calc(100% - 12px));
+}
+
+
+/* Services panel heading */
+.services-panel__header {
+    margin-bottom: 1.25rem;
+}
+
+
+.services-panel__eyebrow {
+    display: block;
+
+    margin-bottom: 0.25rem;
+
+    color:
+        rgba(53, 231, 255, 0.72);
+
+    font-size: 0.68rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+
+.services-panel__title {
+    margin: 0;
+
+    color:
+        rgba(226, 253, 255, 0.96);
+
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+
+.services-panel__services {
+    display: grid;
+    gap: 0.9rem;
+}
+
+
+
+/* Individual JARVIS service */
+.service-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    padding-bottom: 0.65rem;
+
+    border-bottom:
+        1px solid rgba(53, 231, 255, 0.08);
+}
+
+
+.service-row:last-child {
+    padding-bottom: 0;
+
+    border-bottom: none;
+}
+
+
+.service-row__identity {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+
+.service-row__indicator {
+    width: 6px;
+    height: 6px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background:
+        rgba(128, 160, 165, 0.65);
+}
+
+
+.service-row__indicator--online,
+.service-row__indicator--ready {
+    background:
+        rgba(121, 255, 224, 0.95);
+
+    box-shadow:
+        0 0 8px rgba(121, 255, 224, 0.8);
+}
+
+
+.service-row__indicator--standby {
+    background:
+        rgba(255, 213, 107, 0.9);
+
+    box-shadow:
+        0 0 8px rgba(255, 213, 107, 0.5);
+}
+
+
+.service-row__indicator--offline {
+    background:
+        rgba(128, 160, 165, 0.55);
+}
+
+
+.service-row__indicator--error {
+    background:
+        rgba(255, 91, 91, 0.95);
+
+    box-shadow:
+        0 0 8px rgba(255, 91, 91, 0.7);
+}
+
+
+.service-row__label {
+    color:
+        rgba(180, 225, 231, 0.76);
+
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+
+.service-row__status {
+    color:
+        rgba(225, 255, 255, 0.9);
+
+    font-family:
+        "Courier New",
+        monospace;
+
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+
+.service-row__status--standby {
+    color:
+        rgba(255, 213, 107, 0.9);
+}
+
+
+.service-row__status--offline {
+    color:
+        rgba(128, 160, 165, 0.7);
+}
+
+
+.service-row__status--error {
+    color:
+        rgba(255, 91, 91, 0.95);
+}
+
+
+/* Ambient reactor illumination */
+.reactor__ambient-glow {
+    position: absolute;
+    inset: 17%;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(circle,
+            rgba(125, 245, 255, 0.25) 0%,
+            rgba(22, 198, 255, 0.12) 35%,
+            transparent 72%);
+
+    filter: blur(18px);
+
+    animation:
+        reactor-breathe 4s ease-in-out infinite;
+}
+
+
+/* Shared orbit ring */
+.orbit-ring {
+    position: absolute;
+
+    border:
+        1px solid rgba(94, 224, 255, 0.24);
+
+    border-radius: 50%;
+
+    box-shadow:
+        inset 0 0 20px rgba(53, 231, 255, 0.04),
+        0 0 16px rgba(53, 231, 255, 0.05);
+}
+
+
+/* Outer reactor ring */
+.reactor__ring--outer {
+    inset: 2%;
+
+    animation:
+        reactor-rotate-clockwise 28s linear infinite;
+}
+
+
+/* Middle reactor ring */
+.reactor__ring--middle {
+    inset: 14%;
+
+    border-style: dashed;
+
+    animation:
+        reactor-rotate-counterclockwise 18s linear infinite;
+}
+
+
+/* Inner reactor ring */
+.reactor__ring--inner {
+    inset: 27%;
+
+    animation:
+        reactor-rotate-clockwise 11s linear infinite;
+}
+
+
+/* Individual ring segment */
+.orbit-ring__segment {
+    position: absolute;
+    top: -2px;
+    left: 50%;
+
+    width: 2px;
+    height: 12px;
+
+    transform-origin:
+        50% calc(var(--reactor-segment-radius, 100px));
+
+    background:
+        linear-gradient(to bottom,
+            var(--color-cyan),
+            transparent);
+
+    box-shadow:
+        0 0 8px rgba(53, 231, 255, 0.72);
+}
+
+
+/* Outer ring segment radius */
+/* Position each segment relative to its own ring */
+.orbit-ring__segment-wrapper {
+    position: absolute;
+    inset: 0;
+
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+
+/* Individual glowing ring segment */
+.orbit-ring__segment {
+    position: absolute;
+    top: -3px;
+    left: 50%;
+
+    width: 2px;
+    height: 12px;
+
+    border-radius: 999px;
+
+    background:
+        linear-gradient(to bottom,
+            rgba(220, 255, 255, 1),
+            rgba(53, 231, 255, 0.7),
+            transparent);
+
+    box-shadow:
+        0 0 5px rgba(255, 255, 255, 0.85),
+        0 0 10px rgba(53, 231, 255, 0.72);
+
+    transform:
+        translateX(-50%);
+}
+
+
+/* Energy particle container */
+.reactor__energy-particles {
+    position: absolute;
+    inset: 0;
+
+    pointer-events: none;
+}
+
+
+/* Shared orbiting energy particle */
+.energy-particle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    width: var(--particle-orbit-size);
+    aspect-ratio: 1;
+
+    margin:
+        calc(var(--particle-orbit-size) / -2) 0 0 calc(var(--particle-orbit-size) / -2);
+
+    border-radius: 50%;
+
+    animation:
+        energy-particle-orbit var(--particle-speed) linear infinite;
+}
+
+
+/* Outer particle orbit */
+.energy-particle--outer {
+    --particle-orbit-size: 94%;
+    --particle-speed: 6.5s;
+}
+
+
+/* Middle particle orbit */
+.energy-particle--middle {
+    --particle-orbit-size: 69%;
+    --particle-speed: 4.8s;
+
+    animation-direction: reverse;
+}
+
+
+/* Inner particle orbit */
+.energy-particle--inner {
+    --particle-orbit-size: 44%;
+    --particle-speed: 3.2s;
+}
+
+
+.energy-particle--large .energy-particle__light {
+    width: 8px;
+    height: 8px;
+}
+
+.energy-particle--small .energy-particle__light {
+    width: 4px;
+    height: 4px;
+
+    opacity: .8;
+}
+
+.energy-particle--micro .energy-particle__light {
+    width: 2px;
+    height: 2px;
+
+    opacity: .55;
+}
+
+/* Visible glowing particle */
+.energy-particle__light {
+    position: absolute;
+    top: -3px;
+    left: 50%;
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(220, 255, 255, 1);
+
+    box-shadow:
+        0 0 5px rgba(255, 255, 255, 1),
+        0 0 12px rgba(53, 231, 255, 0.95),
+        0 0 24px rgba(0, 174, 255, 0.65);
+}
+
+
+/* Energy trail behind each particle */
+.energy-particle__light::after {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+
+    width: 28px;
+    height: 2px;
+
+    border-radius: 999px;
+
+    background:
+        linear-gradient(to left,
+            rgba(53, 231, 255, 0.75),
+            transparent);
+
+    transform:
+        translateY(-50%) rotate(-6deg);
+
+    transform-origin: right center;
+
+    content: "";
+}
+
+
+
+/* Pulse ring layer */
+.pulse-ring {
+    position: absolute;
+    inset: 9%;
+
+    border-radius: 50%;
+}
+
+
+/* Expanding pulse wave */
+.pulse-ring__wave {
+    position: absolute;
+    inset: 0;
+
+    border:
+        1px solid rgba(53, 231, 255, 0.36);
+
+    border-radius: 50%;
+
+    opacity: 0;
+}
+
+
+/* First expanding wave */
+.pulse-ring__wave--one {
+    animation:
+        reactor-pulse-wave 4s ease-out infinite;
+}
+
+
+/* Second expanding wave */
+.pulse-ring__wave--two {
+    animation:
+        reactor-pulse-wave 4s 2s ease-out infinite;
+}
+
+
+/* Core protective shell */
+.reactor__core-shell {
+    position: absolute;
+    inset: 36%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border:
+        1px solid rgba(180, 248, 255, 0.6);
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(circle,
+            rgba(21, 75, 91, 0.55),
+            rgba(3, 19, 30, 0.95));
+
+    box-shadow:
+        inset 0 0 18px rgba(103, 240, 255, 0.16),
+        0 0 22px rgba(53, 231, 255, 0.2);
+}
+
+
+/* Reactor energy core */
+.reactor__core {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 58%;
+    aspect-ratio: 1;
+
+    border:
+        1px solid rgba(220, 253, 255, 0.82);
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(circle,
+            rgba(235, 255, 255, 1) 0%,
+            rgba(100, 241, 255, 0.92) 22%,
+            rgba(20, 169, 218, 0.68) 52%,
+            rgba(4, 30, 43, 0.95) 76%);
+
+    box-shadow:
+        0 0 12px rgba(220, 253, 255, 0.82),
+        0 0 30px rgba(53, 231, 255, 0.62),
+        0 0 65px rgba(0, 162, 255, 0.24);
+
+    animation:
+        reactor-core-pulse 3.4s ease-in-out infinite;
+}
+
+
+/* Bright center point */
+.reactor__core-light {
+    width: 28%;
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+
+    background: white;
+
+    box-shadow:
+        0 0 9px white,
+        0 0 22px rgba(113, 244, 255, 0.95);
+}
+
+
+/* Hide particles outside computational states */
+.reactor__energy-particles {
+    opacity: 0;
+
+    transition:
+        opacity var(--duration-fast) var(--ease-standard);
+}
+
+
+/* Plasma energy field inside the reactor core */
+.plasma-field {
+    position: absolute;
+    inset: 8%;
+
+    overflow: hidden;
+
+    border-radius: 50%;
+
+    opacity: 0.55;
+
+    pointer-events: none;
+
+    transition:
+        opacity 220ms ease,
+        filter 220ms ease;
+}
+
+
+/* Individual plasma particle */
+.plasma-field__particle {
+    position: absolute;
+
+    display: block;
+
+    border-radius: 50%;
+
+    background:
+        rgba(225, 255, 255, 0.95);
+
+    box-shadow:
+        0 0 5px rgba(255, 255, 255, 0.95),
+        0 0 10px rgba(53, 231, 255, 0.85),
+        0 0 18px rgba(53, 231, 255, 0.45);
+
+    animation:
+        plasma-drift ease-in-out infinite alternate;
+}
+
+
+/* Calm plasma while idle */
+.jarvis-core--idle .plasma-field {
+    opacity: 0.45;
+}
+
+
+/* Intensify plasma while thinking */
+.jarvis-core--thinking .plasma-field {
+    opacity: 0.85;
+
+    filter:
+        brightness(1.15);
+}
+
+
+/* Increase plasma intensity while executing */
+.jarvis-core--executing .plasma-field {
+    opacity: 1;
+
+    filter:
+        brightness(1.4);
+}
+
+
+/* Subtle grid while idle */
+.jarvis-core--idle .hex-grid {
+    opacity: 0.16;
+}
+
+
+/* Strengthen the grid while thinking */
+.jarvis-core--thinking .hex-grid {
+    opacity: 0.32;
+
+    filter:
+        brightness(1.2);
+}
+
+
+/* Intensify the grid while executing */
+.jarvis-core--executing .hex-grid {
+    opacity: 0.42;
+
+    filter:
+        brightness(1.5);
+}
+
+
+.jarvis-core--executing .hex-grid__pattern {
+    animation-duration: 8s;
+}
+
+
+/* Moderate grid activity while speaking */
+.jarvis-core--speaking .hex-grid {
+    opacity: 0.27;
+}
+
+
+/* Reduce the grid during an error */
+.jarvis-core--error .hex-grid {
+    opacity: 0.2;
+
+    filter:
+        saturate(0.65);
+}
+
+
+/* Hide the grid while offline */
+.jarvis-core--offline .hex-grid {
+    opacity: 0.04;
+}
+
+/* Speed up plasma while speaking */
+.jarvis-core--speaking .plasma-field__particle {
+    animation-duration: 1.5s !important;
+}
+
+
+/* Reduce plasma visibility during an error */
+.jarvis-core--error .plasma-field {
+    opacity: 0.65;
+
+    filter:
+        brightness(0.9);
+}
+
+
+/* Dim the reactor while offline */
+.jarvis-core--offline .plasma-field {
+    opacity: 0.1;
+
+    filter:
+        grayscale(1);
+}
+
+
+/* Show particles while thinking */
+.jarvis-core--thinking .reactor__energy-particles {
+    opacity: 0.82;
+}
+
+
+/* Intensify particles while executing */
+.jarvis-core--executing .reactor__energy-particles {
+    opacity: 1;
+}
+
+
+.jarvis-core--executing .energy-particle--outer {
+    --particle-speed: 3.2s;
+}
+
+
+.jarvis-core--executing .energy-particle--middle {
+    --particle-speed: 2.4s;
+}
+
+
+.jarvis-core--executing .energy-particle--inner {
+    --particle-speed: 1.7s;
+}
+
+
+.jarvis-core--executing .energy-particle__light {
+    width: 8px;
+    height: 8px;
+
+    box-shadow:
+        0 0 7px rgba(255, 255, 255, 1),
+        0 0 16px rgba(53, 231, 255, 1),
+        0 0 32px rgba(0, 174, 255, 0.8);
+}
+
+
+/* Reactor status display */
+.core-status {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: center;
+    column-gap: var(--space-2);
+    row-gap: var(--space-1);
+    margin-top: -2rem;
+    text-align: center;
+}
+
+
+/* Status indicator */
+.core-status__indicator {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: var(--color-success);
+
+    box-shadow:
+        0 0 9px var(--color-success);
+
+    animation:
+        reactor-status-pulse 2s ease-in-out infinite;
+}
+
+
+/* Primary status text */
+.core-status__label {
+    color: var(--color-text);
+
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+
+/* Technical state label */
+.core-status__state {
+    grid-column: 1 / -1;
+
+    color: var(--color-text-muted);
+
+    font-family: var(--font-monospace);
+    font-size: 0.6rem;
+    letter-spacing: 0.28em;
+}
+
+
+/* Error state styling */
+.jarvis-core--error .core-status__indicator {
+    background: #ffb34d;
+
+    box-shadow:
+        0 0 9px #ffb34d;
+}
+
+
+/* Offline state styling */
+.jarvis-core--offline {
+    filter: grayscale(0.8);
+
+    opacity: 0.42;
+}
+
+
+/* Intensify rotation while thinking */
+.jarvis-core--thinking .reactor__ring--outer {
+    animation-duration: 9s;
+}
+
+
+.jarvis-core--thinking .reactor__ring--middle {
+    animation-duration: 6s;
+}
+
+
+.jarvis-core--thinking .reactor__ring--inner {
+    animation-duration: 4s;
+}
+
+
+/* Intensify the reactor while executing */
+.jarvis-core--executing .reactor__core {
+    animation-duration: 1.2s;
+}
+
+
+.jarvis-core--executing .reactor__ambient-glow {
+    animation-duration: 1.5s;
+}
+
+
+/* Expand pulses while listening */
+.jarvis-core--listening .pulse-ring__wave {
+    animation-duration: 2.2s;
+}
+
+
+/* Breathing effect while speaking */
+.jarvis-core--speaking .reactor__core {
+    animation-duration: 0.9s;
+}
+
+
+.reactor__scan-arc {
+    position: absolute;
+    inset: 2%;
+
+    z-index: 4;
+
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+
+/* Scan arc container */
+.scan-arc {
+    overflow: hidden;
+
+    opacity: 0.12;
+
+    animation:
+        scan-arc-rotate 8s linear infinite;
+
+    transition:
+        opacity 220ms ease,
+        filter 220ms ease;
+}
+
+
+/* Bright scanning beam */
+.scan-arc__beam {
+    position: absolute;
+    inset: 0;
+
+    border-radius: 50%;
+
+    background:
+        conic-gradient(from 0deg,
+            transparent 0deg,
+            transparent 310deg,
+            rgba(53, 231, 255, 0.05) 320deg,
+            rgba(53, 231, 255, 0.75) 345deg,
+            rgba(230, 255, 255, 0.95) 354deg,
+            transparent 360deg);
+
+    filter:
+        blur(1px);
+
+    -webkit-mask:
+        radial-gradient(circle,
+            transparent 0%,
+            transparent 94%,
+            #000 95%,
+            #000 98%,
+            transparent 99%);
+
+    mask:
+        radial-gradient(circle,
+            transparent 0%,
+            transparent 94%,
+            #000 95%,
+            #000 98%,
+            transparent 99%);
+}
+
+
+/* Increase scanning activity while thinking */
+.jarvis-core--thinking .scan-arc {
+    opacity: 0.75;
+
+    animation-duration: 4.5s;
+}
+
+
+/* Fast scan while executing */
+.jarvis-core--executing .scan-arc {
+    opacity: 1;
+
+    animation-duration: 2.6s;
+
+    filter:
+        brightness(1.35);
+}
+
+
+/* Moderate scan while speaking */
+.jarvis-core--speaking .scan-arc {
+    opacity: 0.55;
+
+    animation-duration: 5.5s;
+}
+
+
+/* Disable scan while offline */
+.jarvis-core--offline .scan-arc {
+    opacity: 0;
+
+    animation-play-state: paused;
+}
+
+
+/* Slowly drift the holographic grid */
+@keyframes hex-grid-drift {
+    from {
+        transform:
+            translate3d(0, 0, 0) rotate(0deg);
+    }
+
+    to {
+        transform:
+            translate3d(24px, 42px, 0) rotate(1deg);
+    }
+}
+
+/* Rotate the scanning beam around the reactor */
+@keyframes scan-arc-rotate {
+    from {
+        transform:
+            rotate(0deg);
+    }
+
+    to {
+        transform:
+            rotate(360deg);
+    }
+}
+
+/* Drift plasma particles through the reactor core */
+@keyframes plasma-drift {
+    0% {
+        opacity: 0.2;
+
+        transform:
+            translate(-4px, 5px) scale(0.7);
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.35;
+
+        transform:
+            translate(7px, -8px) scale(1.35);
+    }
+}
+
+
+@keyframes energy-particle-orbit {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Reactor rotation */
+@keyframes reactor-rotate-clockwise {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* Reverse reactor rotation */
+@keyframes reactor-rotate-counterclockwise {
+    from {
+        transform: rotate(360deg);
+    }
+
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+
+/* Reactor breathing illumination */
+@keyframes reactor-breathe {
+
+    0%,
+    100% {
+        opacity: 0.55;
+        transform: scale(0.94);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+}
+
+
+/* Reactor core energy pulse */
+@keyframes reactor-core-pulse {
+
+    0%,
+    100% {
+        filter: brightness(0.9);
+        transform: scale(0.94);
+    }
+
+    50% {
+        filter: brightness(1.18);
+        transform: scale(1.06);
+    }
+}
+
+
+/* Expanding energy wave */
+@keyframes reactor-pulse-wave {
+    0% {
+        opacity: 0;
+        transform: scale(0.72);
+    }
+
+    18% {
+        opacity: 0.52;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.28);
+    }
+}
+
+
+/* Status light pulse */
+@keyframes reactor-status-pulse {
+
+    0%,
+    100% {
+        opacity: 0.55;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+/* Stack the interface on smaller screens */
+/* Adapt the interface for narrower screens */
+/* Adapt the interface for narrower screens */
+@media (max-width: 1100px) {
+    .jarvis-core__interface {
+        grid-template-columns:
+            minmax(210px, 280px) minmax(360px, 430px);
+
+        justify-content: center;
+        row-gap: 2rem;
+    }
+
+    .telemetry-panel {
+        justify-self: end;
+    }
+
+    .jarvis-core__center {
+        justify-self: center;
+    }
+
+    .services-panel {
+        grid-column: 1 / -1;
+
+        justify-self: center;
+
+        width: min(600px, 100%);
+        margin-inline: auto;
+    }
+}
+
+
+/* Stack all interface elements on smaller screens */
+@media (max-width: 800px) {
+    .jarvis-core__interface {
+        grid-template-columns: 1fr;
+        row-gap: 1.5rem;
+    }
+
+    .telemetry-panel,
+    .jarvis-core__center,
+    .services-panel {
+        grid-column: auto;
+
+        justify-self: center;
+
+        width: min(430px, 100%);
+    }
+}
+
+/* Reduce movement for accessibility */
+@media (prefers-reduced-motion: reduce) {
+
+    .reactor>* {
+        transform-origin: center center;
+        box-sizing: border-box;
+    }
+
+
+    .core-status__indicator {
+        animation: none !important;
+        transition: none !important;
+    }
+}

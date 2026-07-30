@@ -1,21 +1,97 @@
+/* JARVIS color system */
 :root {
-    --color-background: #020711;
-    --color-panel: rgba(3, 20, 35, 0.72);
-    --color-cyan: #35e7ff;
-    --color-cyan-bright: #92f5ff;
-    --color-cyan-muted: rgba(53, 231, 255, 0.25);
-    --color-text: #d9fbff;
-    --color-text-muted: #72aeb8;
-    --color-success: #55ffb2;
-    --color-border: rgba(53, 231, 255, 0.28);
+    --color-background: #020811;
+    --color-background-elevated: #061321;
 
+    --color-panel: rgba(4, 20, 33, 0.76);
+    --color-panel-strong: rgba(3, 16, 28, 0.92);
+    --color-panel-hover: rgba(7, 31, 48, 0.88);
+
+    --color-cyan: #35e7ff;
+    --color-cyan-bright: #8cf4ff;
+    --color-cyan-muted: rgba(53, 231, 255, 0.55);
+
+    --color-blue: #4d9fff;
+    --color-success: #55ffb2;
+    --color-warning: #ffd66b;
+    --color-danger: #ff6577;
+
+    --color-text: #d9f4fa;
+    --color-text-secondary: #9fc6d0;
+    --color-text-muted: #608692;
+
+    --color-border: rgba(53, 231, 255, 0.2);
+    --color-border-strong: rgba(53, 231, 255, 0.4);
+
+
+    /* JARVIS spacing system */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+
+
+    /* JARVIS sizing system */
+    --status-bar-height: 72px;
+    --command-bar-height: 96px;
+
+    --panel-min-width: 260px;
+    --panel-max-width: 360px;
+
+    --content-max-width: 1800px;
+
+
+    /* JARVIS border system */
+    --border-thin: 1px solid var(--color-border);
+    --border-strong: 1px solid var(--color-border-strong);
+
+    --radius-small: 4px;
+    --radius-medium: 8px;
+    --radius-large: 14px;
+
+
+    /* JARVIS glow system */
+    --glow-small:
+        0 0 8px rgba(53, 231, 255, 0.32);
+
+    --glow-medium:
+        0 0 18px rgba(53, 231, 255, 0.24);
+
+    --glow-large:
+        0 0 36px rgba(53, 231, 255, 0.2);
+
+    --glow-success:
+        0 0 12px rgba(85, 255, 178, 0.45);
+
+    --glow-danger:
+        0 0 12px rgba(255, 101, 119, 0.45);
+
+
+    /* JARVIS animation timing */
+    --duration-fast: 160ms;
+    --duration-medium: 320ms;
+    --duration-slow: 700ms;
+
+    --ease-standard: ease;
+    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+
+    /* JARVIS typography */
     --font-interface:
+        Inter,
         "Segoe UI",
-        "Trebuchet MS",
+        Roboto,
+        Helvetica,
         Arial,
         sans-serif;
 
-    --glow-small: 0 0 8px rgba(53, 231, 255, 0.65);
-    --glow-medium: 0 0 18px rgba(53, 231, 255, 0.55);
-    --glow-large: 0 0 42px rgba(53, 231, 255, 0.45);
+    --font-monospace:
+        "JetBrains Mono",
+        "Cascadia Code",
+        Consolas,
+        monospace;
 }
