@@ -25,5 +25,9 @@ class LocationResult(BaseModel):
     localName: str  | None = None
     localDisplayName: str  | None = None
 
+    # State/province, used to disambiguate same-named places in news
+    # searches (e.g. "Katy" the Houston suburb vs. "Katy Perry")
+    region: str | None = None
+
     # Geographic position
     coordinates: Coordinates

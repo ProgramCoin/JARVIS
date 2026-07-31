@@ -9,10 +9,28 @@ services:
     ports:
       - "9000:8000"
 
+    volumes:
+      # Read-only access to the Docker daemon so JARVIS can report on
+      # real container health (status, resource use, restarts) for
+      # itself and jarvis-llm. The code only ever performs read
+      # operations (inspect/stats) against this socket.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
     environment:
       LLM_BASE_URL: http://jarvis-llm:8080/v1
       LLM_MODEL: Qwen3-4B-Instruct-2507
-      GNEWS_API_KEY: ${GNEWS_API_KEY}
+      NEWSDATA_API_KEY: ${NEWSDATA_API_KEY}
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities:
+                - gpu
 
     depends_on:
       jarvis-llm:

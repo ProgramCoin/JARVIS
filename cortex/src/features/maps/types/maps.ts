@@ -19,6 +19,9 @@ export interface LocationResult {
     // Original local-language full address
     localDisplayName: string | null;
 
+    // State/province, used to disambiguate same-named places
+    region: string | null;
+
     // Geographic position
     coordinates: Coordinates;
 }

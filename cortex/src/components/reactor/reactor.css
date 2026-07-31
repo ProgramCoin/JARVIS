@@ -1,20 +1,10 @@
-/* Main Reactor V2 container */
+/* Main Reactor V2 container — --reactor-size comes from variables.css,
+   shared with the idle screen so waking never visibly resizes the core */
 .reactor-v2 {
     --reactor-accent:
         53, 231, 255;
 
-    --reactor-size:
-        clamp(190px, 23vw, 300px);
-
-    --reactor-motion-speed:
-        14s;
-
     position: relative;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
 
     width: min(90vw, 620px);
     min-height: 480px;
@@ -26,414 +16,39 @@
 }
 
 
-/* Main circular assembly */
-.reactor-v2__assembly {
-    position: relative;
-    z-index: 3;
-
-    display: grid;
-    place-items: center;
+/* Sizing wrapper around the shared liquid-plasma core — anchored to the
+   exact center of the reactor box independent of the status/footer
+   content below it, so the core sits at the same screen position
+   whether or not a footer is present. Kept in exact sync with the idle
+   screen's own core anchor (idle-screen.css), so waking never visibly
+   relocates the core. */
+.reactor-v2__liquid-wrap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform:
+        translate(-50%, -50%);
 
     width: var(--reactor-size);
     aspect-ratio: 1;
+
+    transition:
+        opacity 650ms ease;
 }
 
 
-/* Ambient glow container */
-.reactor-v2__glow {
+/* Status and footer stack below the core's bottom edge, anchored
+   independently of the core itself */
+.reactor-v2__below {
     position: absolute;
-    z-index: 0;
-
     left: 50%;
-    top: 46%;
-
-    width:
-        calc(var(--reactor-size) * 1.9);
-
-    aspect-ratio: 1;
-
-    transform:
-        translate(-50%, -50%);
-
-    pointer-events: none;
-}
-
-
-/* Inner concentrated reactor glow */
-.reactor-v2__glow-inner {
-    position: absolute;
-    inset: 28%;
-
-    border-radius: 50%;
-
-    background:
-        radial-gradient(circle,
-            rgba(var(--reactor-accent), 0.12) 0%,
-            rgba(var(--reactor-accent), 0.045) 35%,
-            rgba(var(--reactor-accent), 0) 72%);
-
-    filter:
-        blur(12px);
-
-    animation:
-        reactor-v2-glow-breathe 5.5s ease-in-out infinite;
-}
-
-
-/* Outer atmospheric reactor glow */
-.reactor-v2__glow-outer {
-    position: absolute;
-    inset: 8%;
-
-    border-radius: 50%;
-
-    background:
-        radial-gradient(circle,
-            rgba(var(--reactor-accent), 0.055) 0%,
-            rgba(var(--reactor-accent), 0.018) 42%,
-            rgba(var(--reactor-accent), 0) 76%);
-
-    filter:
-        blur(26px);
-
-    opacity:
-        0.72;
-}
-
-
-/* Central black glass sphere */
-.reactor-v2__sphere {
-    position: relative;
-    z-index: 5;
-
-    display: grid;
-    place-items: center;
-
-    width: 38%;
-    aspect-ratio: 1;
-
-    border:
-        1px solid rgba(218, 251, 255, 0.82);
-
-    border-radius:
-        50%;
-
-    background:
-        radial-gradient(circle at 38% 30%,
-            rgba(134, 222, 237, 0.12) 0%,
-            rgba(20, 42, 52, 0.15) 18%,
-            rgba(5, 12, 18, 0.96) 48%,
-            rgb(1, 5, 8) 100%);
-
-    box-shadow:
-        inset 0 0 10px rgba(194, 249, 255, 0.12),
-        inset -8px -12px 22px rgba(0, 0, 0, 0.88),
-        0 0 8px rgba(var(--reactor-accent), 0.22),
-        0 0 26px rgba(var(--reactor-accent), 0.08);
-
-    overflow:
-        hidden;
-}
-
-
-/* Inner glass rim */
-.reactor-v2__sphere-rim {
-    position: absolute;
-    inset: 7%;
-
-    border:
-        1px solid rgba(var(--reactor-accent), 0.14);
-
-    border-radius:
-        50%;
-
-    box-shadow:
-        inset 0 0 12px rgba(var(--reactor-accent), 0.045);
-}
-
-
-/* Top-left glass reflection */
-.reactor-v2__sphere-reflection {
-    position: absolute;
-
-    left: 20%;
-    top: 15%;
-
-    width: 42%;
-    height: 24%;
-
-    border-radius:
-        50%;
-
-    background:
-        radial-gradient(ellipse,
-            rgba(221, 251, 255, 0.16) 0%,
-            rgba(221, 251, 255, 0.045) 38%,
-            transparent 72%);
-
-    filter:
-        blur(3px);
-
-    transform:
-        rotate(-22deg);
-}
-
-
-/* JARVIS reactor label */
-.reactor-v2__sphere-label {
-    position: relative;
-    z-index: 3;
-
-    font-family:
-        "Rajdhani",
-        "Orbitron",
-        system-ui,
-        sans-serif;
-
-    font-size:
-        clamp(8px, 0.85vw, 11px);
-
-    font-weight:
-        500;
-
-    letter-spacing:
-        0.15em;
-
-    color:
-        rgba(236, 253, 255, 0.92);
-
-    text-shadow:
-        0 0 6px rgba(var(--reactor-accent), 0.22);
-}
-
-
-/* Small center energy point */
-.reactor-v2__sphere-center {
-    position: absolute;
-
-    left: 50%;
-    bottom: 18%;
-
-    width: 2px;
-    height: 2px;
-
-    border-radius:
-        50%;
-
-    background:
-        rgba(218, 252, 255, 0.9);
-
-    box-shadow:
-        0 0 5px rgba(var(--reactor-accent), 0.65);
-
+    top: calc(50% + (var(--reactor-size) / 2));
     transform:
         translateX(-50%);
-}
 
-
-/* Primary energy ring */
-.reactor-v2__energy-ring {
-    position: absolute;
-    z-index: 4;
-
-    inset: 24%;
-
-    border-radius:
-        50%;
-
-    animation:
-        reactor-v2-energy-turn var(--reactor-motion-speed) linear infinite;
-}
-
-
-/* Dim ring underneath the segments */
-.reactor-v2__energy-ring-track {
-    position: absolute;
-    inset: 0;
-
-    border:
-        1px solid rgba(var(--reactor-accent), 0.11);
-
-    border-radius:
-        50%;
-}
-
-
-/* Segmented illuminated ring */
-.reactor-v2__energy-ring-segments {
-    position: absolute;
-    inset: 0;
-
-    border-radius:
-        50%;
-
-    background:
-        conic-gradient(from 12deg,
-            transparent 0deg 21deg,
-            rgba(218, 252, 255, 0.88) 22deg 82deg,
-            transparent 83deg 147deg,
-            rgba(var(--reactor-accent), 0.62) 148deg 202deg,
-            transparent 203deg 281deg,
-            rgba(218, 252, 255, 0.78) 282deg 336deg,
-            transparent 337deg 360deg);
-
-    mask:
-        radial-gradient(farthest-side,
-            transparent calc(100% - 2px),
-            #000 calc(100% - 2px));
-
-    -webkit-mask:
-        radial-gradient(farthest-side,
-            transparent calc(100% - 2px),
-            #000 calc(100% - 2px));
-
-    filter:
-        drop-shadow(0 0 4px rgba(var(--reactor-accent), 0.42));
-}
-
-
-/* Brighter energy ring segment */
-.reactor-v2__energy-ring-highlight {
-    position: absolute;
-
-    inset: -2px;
-
-    border-radius:
-        50%;
-
-    background:
-        conic-gradient(from 215deg,
-            transparent 0deg 285deg,
-            rgba(239, 254, 255, 0.96) 296deg 318deg,
-            transparent 329deg 360deg);
-
-    mask:
-        radial-gradient(farthest-side,
-            transparent calc(100% - 1px),
-            #000 calc(100% - 1px));
-
-    -webkit-mask:
-        radial-gradient(farthest-side,
-            transparent calc(100% - 1px),
-            #000 calc(100% - 1px));
-}
-
-
-/* Tilted orbital assembly */
-.reactor-v2__orbit {
-    position: absolute;
-    z-index: 2;
-
-    inset: 7%;
-
-    border-radius:
-        50%;
-
-    transform:
-        rotateX(66deg) rotateZ(-24deg);
-}
-
-
-/* Orbit path */
-.reactor-v2__orbit-path {
-    position: absolute;
-    inset: 0;
-
-    border:
-        1px solid rgba(var(--reactor-accent), 0.09);
-
-    border-radius:
-        50%;
-
-    box-shadow:
-        0 0 8px rgba(var(--reactor-accent), 0.025);
-}
-
-
-/* Rotating orbit point carrier */
-.reactor-v2__orbit-runner {
-    position: absolute;
-    inset: 0;
-
-    border-radius:
-        50%;
-
-    animation:
-        reactor-v2-orbit-turn 20s linear infinite;
-}
-
-
-/* Orbiting point */
-.reactor-v2__orbit-point {
-    position: absolute;
-
-    left: 50%;
-    top: -2px;
-
-    width: 4px;
-    height: 4px;
-
-    border-radius:
-        50%;
-
-    background:
-        rgba(225, 253, 255, 0.95);
-
-    box-shadow:
-        0 0 4px rgba(var(--reactor-accent), 0.9),
-        0 0 10px rgba(var(--reactor-accent), 0.48);
-
-    transform:
-        translateX(-50%);
-}
-
-
-/* Particle field */
-.reactor-v2__particles {
-    position: absolute;
-    z-index: 1;
-
-    left: 50%;
-    top: 46%;
-
-    width:
-        calc(var(--reactor-size) * 1.65);
-
-    aspect-ratio:
-        1;
-
-    transform:
-        translate(-50%, -50%);
-
-    pointer-events:
-        none;
-}
-
-
-/* Individual particle */
-.reactor-v2__particle {
-    position: absolute;
-
-    border-radius:
-        50%;
-
-    background:
-        rgba(214, 250, 255, 0.78);
-
-    box-shadow:
-        0 0 4px rgba(var(--reactor-accent), 0.35);
-
-    opacity:
-        0.2;
-
-    animation-name:
-        reactor-v2-particle-drift;
-
-    animation-timing-function:
-        ease-in-out;
-
-    animation-iteration-count:
-        infinite;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 
@@ -495,41 +110,16 @@
 }
 
 
-/* Optional footer area */
+/* Optional footer area — re-enables pointer events since the reactor
+   wrapper (.mission-control__reactor) disables them by default */
 .reactor-v2__footer {
     position: relative;
     z-index: 4;
 
     margin-top:
         22px;
-}
 
-
-/* Listening state */
-.reactor-v2--listening {
-    --reactor-motion-speed:
-        8s;
-}
-
-
-/* Thinking state */
-.reactor-v2--thinking {
-    --reactor-motion-speed:
-        3.8s;
-}
-
-
-/* Executing state */
-.reactor-v2--executing {
-    --reactor-motion-speed:
-        2.6s;
-}
-
-
-/* Speaking state */
-.reactor-v2--speaking {
-    --reactor-motion-speed:
-        6s;
+    pointer-events: auto;
 }
 
 
@@ -537,9 +127,6 @@
 .reactor-v2--success {
     --reactor-accent:
         92, 255, 197;
-
-    --reactor-motion-speed:
-        7s;
 }
 
 
@@ -547,9 +134,6 @@
 .reactor-v2--warning {
     --reactor-accent:
         255, 188, 77;
-
-    --reactor-motion-speed:
-        4.5s;
 }
 
 
@@ -557,9 +141,6 @@
 .reactor-v2--error {
     --reactor-accent:
         255, 80, 94;
-
-    --reactor-motion-speed:
-        2.8s;
 }
 
 
@@ -567,154 +148,12 @@
 .reactor-v2--offline {
     --reactor-accent:
         118, 132, 138;
-
-    --reactor-motion-speed:
-        30s;
 }
 
 
-/* Reduce activity while Core is offline */
-.reactor-v2--offline .reactor-v2__glow {
-    opacity:
-        0.28;
-}
-
-
-/* Dim particles while Core is offline */
-.reactor-v2--offline .reactor-v2__particle {
-    opacity:
-        0.08;
-
-    animation:
-        none;
-}
-
-
-/* Stop the primary energy ring while offline */
-.reactor-v2--offline .reactor-v2__energy-ring {
-    animation-play-state:
-        paused;
-
-    opacity:
-        0.4;
-}
-
-
-/* Stop the orbit point while offline */
-.reactor-v2--offline .reactor-v2__orbit-runner {
-    animation-play-state:
-        paused;
-}
-
-
-/* Dim the central sphere while offline */
-.reactor-v2--offline .reactor-v2__sphere {
-    opacity:
-        0.72;
-}
-
-/* Listening glow response */
-.reactor-v2--listening .reactor-v2__glow-inner,
-.reactor-v2--speaking .reactor-v2__glow-inner {
-    opacity:
-        1;
-
-    animation-duration:
-        2.2s;
-}
-
-
-/* Thinking particle response */
-.reactor-v2--thinking .reactor-v2__particle,
-.reactor-v2--executing .reactor-v2__particle {
-    opacity:
-        0.52;
-}
-
-
-/* Thinking orbit response */
-.reactor-v2--thinking .reactor-v2__orbit-runner {
-    animation-duration:
-        8s;
-}
-
-
-/* Executing orbit response */
-.reactor-v2--executing .reactor-v2__orbit-runner {
-    animation-duration:
-        4.5s;
-}
-
-
-/* Ambient glow animation */
-@keyframes reactor-v2-glow-breathe {
-
-    0%,
-    100% {
-        opacity:
-            0.52;
-
-        transform:
-            scale(0.94);
-    }
-
-    50% {
-        opacity:
-            0.88;
-
-        transform:
-            scale(1.04);
-    }
-}
-
-
-/* Energy ring rotation */
-@keyframes reactor-v2-energy-turn {
-    from {
-        transform:
-            rotate(0deg);
-    }
-
-    to {
-        transform:
-            rotate(360deg);
-    }
-}
-
-
-/* Orbit point rotation */
-@keyframes reactor-v2-orbit-turn {
-    from {
-        transform:
-            rotate(0deg);
-    }
-
-    to {
-        transform:
-            rotate(360deg);
-    }
-}
-
-
-/* Particle movement */
-@keyframes reactor-v2-particle-drift {
-
-    0%,
-    100% {
-        opacity:
-            0.12;
-
-        transform:
-            translate3d(0, 0, 0) scale(0.7);
-    }
-
-    50% {
-        opacity:
-            0.72;
-
-        transform:
-            translate3d(0, -5px, 0) scale(1.15);
-    }
+/* Dim the core while Core is offline */
+.reactor-v2--offline .reactor-v2__liquid-wrap {
+    opacity: 0.55;
 }
 
 
@@ -743,9 +182,6 @@
 /* Smaller reactor on mobile devices */
 @media (max-width: 760px) {
     .reactor-v2 {
-        --reactor-size:
-            clamp(170px, 58vw, 230px);
-
         min-height:
             400px;
     }
@@ -755,10 +191,6 @@
 /* Disable nonessential movement when requested */
 @media (prefers-reduced-motion: reduce) {
 
-    .reactor-v2__energy-ring,
-    .reactor-v2__orbit-runner,
-    .reactor-v2__particle,
-    .reactor-v2__glow-inner,
     .reactor-v2__status-indicator {
         animation:
             none;

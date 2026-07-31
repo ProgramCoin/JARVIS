@@ -51,6 +51,7 @@ const CORE_API_URL =
 // Request intelligence for one selected location
 export async function fetchTargetIntelligence(
     location: string,
+    region: string | null,
     signal?: AbortSignal,
 ): Promise<LocationIntelligenceResponse> {
     const requestUrl = new URL(
@@ -62,6 +63,13 @@ export async function fetchTargetIntelligence(
         "location",
         location,
     );
+
+    if (region) {
+        requestUrl.searchParams.set(
+            "region",
+            region,
+        );
+    }
 
     requestUrl.searchParams.set(
         "limit",

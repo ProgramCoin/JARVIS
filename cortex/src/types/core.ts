@@ -6,6 +6,77 @@ export type CoreHealth = {
 };
 
 
+// Live system resource usage returned by JARVIS Core
+export type SystemStats = {
+    cpuPercent: number;
+    memoryPercent: number;
+    gpuPercent: number | null;
+};
+
+
+// Health snapshot for one monitored Docker container
+export type ContainerHealth = {
+    name: string;
+    found: boolean;
+    status: string | null;
+    health: string | null;
+    cpuPercent: number | null;
+    memoryUsedBytes: number | null;
+    memoryLimitBytes: number | null;
+    restartCount: number | null;
+    uptimeSeconds: number | null;
+};
+
+
+// JARVIS's own recent response-time trend
+export type LatencySnapshot = {
+    lastMs: number | null;
+    averageMs: number | null;
+    changePercent: number | null;
+    sampleCount: number;
+};
+
+
+// One captured application log line
+export type LogEntry = {
+    timestamp: string;
+    level: string;
+    logger: string;
+    message: string;
+};
+
+
+// Full live telemetry snapshot of JARVIS's operating environment
+export type TelemetrySnapshot = {
+    updatedAt: string;
+
+    cpuPercent: number;
+
+    memoryPercent: number;
+    memoryUsedBytes: number;
+    memoryTotalBytes: number;
+
+    diskPercent: number;
+    diskUsedBytes: number;
+    diskTotalBytes: number;
+
+    networkUploadBytesPerSec: number;
+    networkDownloadBytesPerSec: number;
+
+    gpuPercent: number | null;
+    gpuTemperatureCelsius: number | null;
+    gpuMemoryUsedBytes: number | null;
+    gpuMemoryTotalBytes: number | null;
+
+    internetAvailable: boolean | null;
+    internetLatencyMs: number | null;
+
+    containers: ContainerHealth[];
+    llmLatency: LatencySnapshot;
+    recentLogs: LogEntry[];
+};
+
+
 // Current connection state between Cortex and Core
 export type CoreConnectionStatus =
     | "checking"

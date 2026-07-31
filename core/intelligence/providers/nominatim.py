@@ -108,6 +108,10 @@ class NominatimProvider(MapsProvider):
                 or english_name
             )
 
+            region = self._get_region(
+                english_item,
+            )
+
             local_name: str | None = None
             local_display_name: str | None = None
 
@@ -139,6 +143,7 @@ class NominatimProvider(MapsProvider):
                     displayName=english_display_name,
                     localName=local_name,
                     localDisplayName=local_display_name,
+                    region=region,
                     coordinates=Coordinates(
                         latitude=float(
                             english_item["lat"],
@@ -193,6 +198,29 @@ class NominatimProvider(MapsProvider):
             return display_name.split(",")[0].strip()
 
         return "Unknown location"
+
+    # Extract the state/province used to disambiguate a place name
+    @staticmethod
+    def _get_region(
+        item: dict[str, Any],
+    ) -> str | None:
+        address = item.get("address")
+
+        if not isinstance(address, dict):
+            return None
+
+        for key in (
+            "state",
+            "region",
+            "province",
+            "state_district",
+        ):
+            value = address.get(key)
+
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+
+        return None
 
     # Compare localized values without case or spacing differences
     @staticmethod

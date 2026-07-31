@@ -1,0 +1,411 @@
+/* Completely separate full-screen idle environment. The entrance
+   animation deliberately has no "both"/"forwards" fill-mode — that
+   would make the animation engine hold opacity:1 forever after it
+   finishes, which silently wins over (and blocks) the later
+   .idle-screen--dismissed opacity transition below, since a CSS
+   animation on a property always overrides a transition on the same
+   property. Without a persistent fill-mode, the entrance plays once
+   and then gets out of the way. */
+.idle-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+
+    overflow: hidden;
+
+    background: #000;
+
+    color:
+        rgba(232, 253, 255, 0.96);
+
+    opacity: 1;
+
+    transition:
+        opacity 300ms ease-in,
+        visibility 0s linear 300ms;
+
+    animation:
+        idle-screen-enter 300ms ease-in;
+}
+
+
+/* Local atmosphere remains nearly invisible while sleeping */
+.idle-screen__atmosphere {
+    position: absolute;
+    inset: 0;
+
+    pointer-events: none;
+
+    background:
+        radial-gradient(circle at 50% 47%,
+            rgba(22, 127, 174, 0.065) 0%,
+            rgba(6, 57, 87, 0.025) 20%,
+            transparent 47%);
+
+    opacity: 0.52;
+
+    transition:
+        opacity 900ms ease,
+        transform 1200ms ease;
+
+    animation:
+        idle-atmosphere-breathe 10s ease-in-out infinite;
+}
+
+
+/* No visible frame while idle */
+.idle-screen__edge-glow {
+    position: absolute;
+    inset: 0;
+
+    pointer-events: none;
+
+    opacity: 0;
+
+    transition:
+        opacity 850ms ease,
+        box-shadow 1100ms ease;
+}
+
+
+/* Anchor point at the exact viewport center — 0×0 and untransformed, so
+   the core and the clock each position themselves independently off of
+   it below, rather than being centered together as one group. This
+   keeps the core's own screen position fixed regardless of the clock's
+   height, and in exact sync with the awake reactor's own anchor
+   (reactor.css), so waking never visibly relocates the core. */
+.idle-screen__cluster {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+}
+
+
+/* Organic idle reactor — anchored to the cluster's center point */
+.idle-reactor {
+    position: absolute;
+    left: 0;
+    top: 0;
+
+    display: grid;
+    place-items: center;
+
+    width: var(--reactor-size);
+
+    aspect-ratio: 1;
+
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+
+    background: transparent;
+
+    color: inherit;
+
+    cursor: pointer;
+
+    filter:
+        drop-shadow(0 0 9px rgba(51, 201, 252, 0.25));
+
+    transform:
+        translate(-50%, -50%);
+
+    transition:
+        filter 600ms ease,
+        transform 600ms ease;
+
+    animation:
+        idle-reactor-float 9s ease-in-out infinite;
+}
+
+
+.idle-reactor:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+
+.idle-reactor:not(:disabled):hover,
+.idle-reactor:not(:disabled):focus-visible {
+    outline: none;
+
+    filter:
+        drop-shadow(0 0 15px rgba(68, 219, 255, 0.46)) drop-shadow(0 0 40px rgba(18, 130, 184, 0.2));
+
+    transform:
+        translate(-50%, -50%) scale(1.025);
+}
+
+
+/* Clock sits below the reactor's bottom edge, anchored independently of
+   the reactor itself so it never affects the core's own position */
+.idle-clock {
+    position: absolute;
+    left: 0;
+    top: calc(var(--reactor-size) / 2);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    margin-top:
+        clamp(24px, 3vh, 38px);
+
+    transform:
+        translateX(-50%);
+
+    transition:
+        opacity 700ms ease,
+        transform 800ms ease;
+}
+
+
+.idle-clock__time {
+    font-family:
+        "Rajdhani",
+        "Orbitron",
+        system-ui,
+        sans-serif;
+
+    font-size:
+        clamp(34px, 3.4vw, 54px);
+
+    font-weight: 600;
+
+    line-height: 1;
+
+    letter-spacing: 0.055em;
+
+    color:
+        rgba(236, 252, 255, 0.93);
+
+    text-shadow:
+        0 0 7px rgba(198, 245, 255, 0.18);
+}
+
+
+.idle-clock__divider {
+    width: 58%;
+    height: 1px;
+
+    margin-top: 10px;
+
+    background:
+        linear-gradient(90deg,
+            transparent,
+            rgba(73, 193, 229, 0.38),
+            transparent);
+}
+
+
+.idle-clock__date {
+    margin-top: 8px;
+
+    font-family:
+        "Rajdhani",
+        system-ui,
+        sans-serif;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    letter-spacing: 0.24em;
+
+    color:
+        rgba(142, 188, 202, 0.38);
+}
+
+
+/* Minimal instruction */
+.idle-screen__hint {
+    position: absolute;
+    left: 50%;
+    bottom: 7%;
+
+    margin: 0;
+
+    transform:
+        translateX(-50%);
+
+    font-family:
+        "Rajdhani",
+        system-ui,
+        sans-serif;
+
+    font-size: 11px;
+    font-weight: 500;
+
+    letter-spacing: 0.24em;
+
+    color:
+        rgba(102, 166, 184, 0.26);
+
+    animation:
+        idle-hint-breathe 5.2s ease-in-out infinite;
+}
+
+
+/* Wake: faint monitor-edge illumination */
+.idle-screen--waking .idle-screen__edge-glow {
+    opacity: 1;
+
+    box-shadow:
+        inset 0 0 24px rgba(42, 193, 244, 0.2),
+
+        inset 0 0 70px rgba(9, 101, 148, 0.13),
+
+        inset 0 0 145px rgba(2, 45, 73, 0.08);
+
+    animation:
+        wake-edge-glow 1.2s ease-out both;
+}
+
+
+/* Wake: room gains faint blue atmosphere */
+.idle-screen--waking .idle-screen__atmosphere {
+    opacity: 1;
+
+    transform:
+        scale(1.2);
+}
+
+
+/* Wake: reactor becomes more energized */
+.idle-reactor--waking {
+    filter:
+        drop-shadow(0 0 18px rgba(78, 222, 255, 0.6)) drop-shadow(0 0 52px rgba(17, 143, 197, 0.34));
+
+    animation:
+        wake-reactor-pulse 720ms ease-in-out infinite alternate;
+}
+
+
+/* Stand By: the core briefly holds the same energized look it had in
+   Mission Control, then eases down to its calm resting glow via the
+   base .idle-reactor filter transition — so returning to idle never
+   reads as an instant downgrade from the awake reactor's brightness */
+.idle-reactor--settling {
+    filter:
+        drop-shadow(0 0 18px rgba(78, 222, 255, 0.6)) drop-shadow(0 0 52px rgba(17, 143, 197, 0.34));
+}
+
+
+/* Wake: clock recedes as active interface approaches */
+.idle-screen--waking .idle-clock {
+    opacity: 0.38;
+
+    transform:
+        translateX(-50%) translateY(7px);
+}
+
+
+/* Dismissed: dissolve into Mission Control, without unmounting — this
+   keeps the reactor's animation phase continuous so returning to idle
+   later never restarts it. The long, gentle ease-out (declared on the
+   base .idle-screen rule above, so it applies both ways) overlaps the
+   tail of the wake energize animation instead of waiting for it to
+   finish first, so the two read as one continuous motion. */
+.idle-screen--dismissed {
+    opacity: 0;
+
+    pointer-events: none;
+
+    visibility: hidden;
+}
+
+
+/* Initial screen appearance */
+@keyframes idle-screen-enter {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+/* Almost imperceptible background breathing */
+@keyframes idle-atmosphere-breathe {
+
+    0%,
+    100% {
+        opacity: 0.4;
+    }
+
+    50% {
+        opacity: 0.68;
+    }
+}
+
+
+/* Gentle reactor levitation */
+@keyframes idle-reactor-float {
+
+    0%,
+    100% {
+        translate: 0 0;
+    }
+
+    50% {
+        translate: 0 -3px;
+    }
+}
+
+
+/* Bottom instruction breathing */
+@keyframes idle-hint-breathe {
+
+    0%,
+    100% {
+        opacity: 0.34;
+    }
+
+    50% {
+        opacity: 0.78;
+    }
+}
+
+
+/* Screen-edge energy response */
+@keyframes wake-edge-glow {
+    from {
+        opacity: 0;
+    }
+
+    55% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0.76;
+    }
+}
+
+
+/* Small energetic wake pulse */
+@keyframes wake-reactor-pulse {
+    from {
+        transform:
+            translate(-50%, -50%) scale(1);
+    }
+
+    to {
+        transform:
+            translate(-50%, -50%) scale(1.035);
+    }
+}
+
+
+/* Respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+
+    .idle-screen,
+    .idle-screen__atmosphere,
+    .idle-reactor,
+    .idle-screen__hint,
+    .idle-screen__edge-glow {
+        animation: none;
+    }
+}

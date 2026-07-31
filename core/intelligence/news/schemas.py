@@ -16,6 +16,14 @@ IntelligenceSeverity = Literal[
 ]
 
 
+# Supported intelligence activity levels
+IntelligenceActivityLevel = Literal[
+    "low",
+    "moderate",
+    "high",
+]
+
+
 # A normalized intelligence report returned to Cortex
 class IntelligenceReport(BaseModel):
     title: str
@@ -38,16 +46,33 @@ class IntelligenceReport(BaseModel):
 
     severity: IntelligenceSeverity = "informational"
 
+    # Numeric evidence score used to determine severity
+    severityScore: int = Field(
+        default=0,
+        ge=0,
+    )
+
+    # Human-readable explanation for the assigned severity
+    analysisReason: str | None = None
+
+    # Keywords or conditions that contributed to the analysis
+    matchedIndicators: list[str] = Field(
+        default_factory=list,
+    )
+
+    # Confidence in this individual report analysis
+    analysisConfidence: int = Field(
+        default=0,
+        ge=0,
+        le=100,
+    )
+
 
 # A synthesized overview of the collected intelligence
 class IntelligenceSummary(BaseModel):
     brief: str
 
-    activityLevel: Literal[
-        "low",
-        "moderate",
-        "high",
-    ]
+    activityLevel: IntelligenceActivityLevel
 
     confidence: int = Field(
         ge=0,

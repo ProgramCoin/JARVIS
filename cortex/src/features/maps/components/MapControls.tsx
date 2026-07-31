@@ -1,5 +1,6 @@
 // React utilities
 import {
+    type ChangeEvent,
     type FormEvent,
     useState,
 } from "react";
@@ -21,6 +22,8 @@ interface MapControlsProps {
     onLocationSelected: (
         location: LocationResult,
     ) => void;
+
+    onLocationCleared: () => void;
 }
 
 
@@ -67,9 +70,11 @@ function buildLocationKey(
 // Search and select tactical map locations
 export function MapControls({
     onLocationSelected,
+    onLocationCleared,
 }: MapControlsProps) {
     // Store the active search query
-    const [query, setQuery] = useState("");
+    const [query, setQuery] =
+        useState("");
 
 
     // Store returned locations
@@ -97,12 +102,42 @@ export function MapControls({
         useState<string | null>(null);
 
 
+    // Clear the current search and selected target
+    function clearSearchState(): void {
+        setResults([]);
+        setError(null);
+        setActiveLocationKey(null);
+        setIsCollapsed(false);
+
+        onLocationCleared();
+    }
+
+
+    // Keep map state synchronized with the search field
+    function handleQueryChange(
+        event: ChangeEvent<HTMLInputElement>,
+    ): void {
+        const nextQuery =
+            event.target.value;
+
+        setQuery(nextQuery);
+
+        if (!nextQuery.trim()) {
+            clearSearchState();
+        }
+    }
+
+
     // Select a location and retract the panel
     function selectLocation(
         location: LocationResult,
-    ) {
+    ): void {
         setActiveLocationKey(
             buildLocationKey(location),
+        );
+
+        setQuery(
+            location.name,
         );
 
         onLocationSelected(location);
@@ -113,10 +148,11 @@ export function MapControls({
     // Search for the submitted location
     async function handleSubmit(
         event: FormEvent<HTMLFormElement>,
-    ) {
+    ): Promise<void> {
         event.preventDefault();
 
-        const trimmedQuery = query.trim();
+        const trimmedQuery =
+            query.trim();
 
         if (trimmedQuery.length < 2) {
             return;
@@ -128,20 +164,25 @@ export function MapControls({
         setActiveLocationKey(null);
 
         try {
-            const locations = await searchLocation(
-                trimmedQuery,
-            );
+            const locations =
+                await searchLocation(
+                    trimmedQuery,
+                );
 
             setResults(locations);
 
             if (locations.length === 0) {
+                onLocationCleared();
+
                 setError(
                     "No matching location signatures were found.",
                 );
             }
 
             if (locations.length === 1) {
-                selectLocation(locations[0]);
+                selectLocation(
+                    locations[0],
+                );
             }
         } catch (caughtError) {
             const message =
@@ -151,6 +192,9 @@ export function MapControls({
 
             setError(message);
             setResults([]);
+            setActiveLocationKey(null);
+
+            onLocationCleared();
         } finally {
             setIsLoading(false);
         }
@@ -170,7 +214,9 @@ export function MapControls({
                 type="button"
                 className="map-controls__toggle"
                 onClick={() =>
-                    setIsCollapsed((current) => !current)
+                    setIsCollapsed(
+                        (current) => !current,
+                    )
                 }
                 aria-expanded={!isCollapsed}
                 aria-controls="jarvis-location-database-body"
@@ -195,14 +241,23 @@ export function MapControls({
                         ].join(" ")}
                     >
                         <span aria-hidden="true" />
-                        {isLoading ? "SCANNING" : "ONLINE"}
+
+                        {
+                            isLoading
+                                ? "SCANNING"
+                                : "ONLINE"
+                        }
                     </span>
 
                     <span
                         className="map-controls__chevron"
                         aria-hidden="true"
                     >
-                        {isCollapsed ? "+" : "−"}
+                        {
+                            isCollapsed
+                                ? "+"
+                                : "−"
+                        }
                     </span>
                 </span>
             </button>
@@ -233,13 +288,15 @@ export function MapControls({
                                 id="jarvis-location-search"
                                 type="search"
                                 value={query}
-                                onChange={(event) =>
-                                    setQuery(event.target.value)
-                                }
+                                onChange={handleQueryChange}
                                 placeholder="Austin, Texas"
                                 autoComplete="off"
                                 spellCheck="false"
-                                tabIndex={isCollapsed ? -1 : 0}
+                                tabIndex={
+                                    isCollapsed
+                                        ? -1
+                                        : 0
+                                }
                             />
                         </div>
 
@@ -249,9 +306,17 @@ export function MapControls({
                                 isLoading ||
                                 query.trim().length < 2
                             }
-                            tabIndex={isCollapsed ? -1 : 0}
+                            tabIndex={
+                                isCollapsed
+                                    ? -1
+                                    : 0
+                            }
                         >
-                            {isLoading ? "Scanning" : "Scan"}
+                            {
+                                isLoading
+                                    ? "Scanning"
+                                    : "Scan"
+                            }
                         </button>
                     </div>
                 </form>
@@ -268,94 +333,136 @@ export function MapControls({
                 {results.length > 0 && (
                     <div className="map-controls__results-shell">
                         <div className="map-controls__results-heading">
-                            <span>Matched signatures</span>
                             <span>
-                                {results.length
-                                    .toString()
-                                    .padStart(2, "0")}
+                                Matched signatures
+                            </span>
+
+                            <span>
+                                {
+                                    results.length
+                                        .toString()
+                                        .padStart(
+                                            2,
+                                            "0",
+                                        )
+                                }
                             </span>
                         </div>
 
                         <ul className="map-search-results">
-                            {results.map((location, index) => {
-                                const key =
-                                    buildLocationKey(location);
+                            {
+                                results.map(
+                                    (
+                                        location,
+                                        index,
+                                    ) => {
+                                        const key =
+                                            buildLocationKey(
+                                                location,
+                                            );
 
-                                const isActive =
-                                    key === activeLocationKey;
+                                        const isActive =
+                                            key ===
+                                            activeLocationKey;
 
-                                const showLocalDisplayName =
-                                    isDifferentText(
-                                        location.displayName,
-                                        location.localDisplayName,
-                                    );
+                                        const showLocalDisplayName =
+                                            isDifferentText(
+                                                location.displayName,
+                                                location.localDisplayName,
+                                            );
 
-                                const showLocalName =
-                                    !showLocalDisplayName &&
-                                    isDifferentText(
-                                        location.name,
-                                        location.localName,
-                                    );
+                                        const showLocalName =
+                                            !showLocalDisplayName &&
+                                            isDifferentText(
+                                                location.name,
+                                                location.localName,
+                                            );
 
-                                return (
-                                    <li key={key}>
-                                        <button
-                                            type="button"
-                                            className={
-                                                isActive
-                                                    ? "is-active"
-                                                    : undefined
-                                            }
-                                            onClick={() =>
-                                                selectLocation(location)
-                                            }
-                                            tabIndex={
-                                                isCollapsed ? -1 : 0
-                                            }
-                                        >
-                                            <span className="map-search-results__index">
-                                                {(index + 1)
-                                                    .toString()
-                                                    .padStart(2, "0")}
-                                            </span>
+                                        return (
+                                            <li key={key}>
+                                                <button
+                                                    type="button"
+                                                    className={
+                                                        isActive
+                                                            ? "is-active"
+                                                            : undefined
+                                                    }
+                                                    onClick={() =>
+                                                        selectLocation(
+                                                            location,
+                                                        )
+                                                    }
+                                                    tabIndex={
+                                                        isCollapsed
+                                                            ? -1
+                                                            : 0
+                                                    }
+                                                >
+                                                    <span className="map-search-results__index">
+                                                        {
+                                                            (
+                                                                index +
+                                                                1
+                                                            )
+                                                                .toString()
+                                                                .padStart(
+                                                                    2,
+                                                                    "0",
+                                                                )
+                                                        }
+                                                    </span>
 
-                                            <span className="map-search-results__content">
-                                                <strong>
-                                                    {location.name}
-                                                </strong>
+                                                    <span className="map-search-results__content">
+                                                        <strong>
+                                                            {
+                                                                location.name
+                                                            }
+                                                        </strong>
 
-                                                <span className="map-search-results__address">
-                                                    {location.displayName}
-                                                </span>
-
-                                                {(showLocalDisplayName ||
-                                                    showLocalName) && (
-                                                        <span className="map-search-results__local-block">
-                                                            <span className="map-search-results__local-label">
-                                                                Local designation
-                                                            </span>
-
-                                                            <span className="map-search-results__local-address">
-                                                                {showLocalDisplayName
-                                                                    ? location.localDisplayName
-                                                                    : location.localName}
-                                                            </span>
+                                                        <span className="map-search-results__address">
+                                                            {
+                                                                location.displayName
+                                                            }
                                                         </span>
-                                                    )}
-                                            </span>
 
-                                            <span
-                                                className="map-search-results__lock"
-                                                aria-hidden="true"
-                                            >
-                                                {isActive
-                                                    ? "LOCKED"
-                                                    : "TARGET"}
-                                            </span>
-                                        </button>
-                                    </li>
-                                );
-                            })}
+                                                        {
+                                                            (
+                                                                showLocalDisplayName ||
+                                                                showLocalName
+                                                            ) && (
+                                                                <span className="map-search-results__local-block">
+                                                                    <span className="map-search-results__local-label">
+                                                                        Local designation
+                                                                    </span>
+
+                                                                    <span className="map-search-results__local-address">
+                                                                        {
+                                                                            showLocalDisplayName
+                                                                                ? location.localDisplayName
+                                                                                : location.localName
+                                                                        }
+                                                                    </span>
+                                                                </span>
+                                                            )
+                                                        }
+                                                    </span>
+
+                                                    <span
+                                                        className="map-search-results__lock"
+                                                        aria-hidden="true"
+                                                    >
+                                                        {
+                                                            isActive
+                                                                ? "LOCKED"
+                                                                : "TARGET"
+                                                        }
+                                                    </span>
+                                                </button>
+                                            </li>
+                                        );
+                                    },
+                                )
+                            }
                         </ul>
                     </div>
                 )}

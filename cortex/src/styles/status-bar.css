@@ -1,11 +1,16 @@
-/* Main top status bar */
+/* Main top status bar — overlays the content instead of reserving its
+   own layout row, so Mission Control centers on the true viewport
+   center and never shifts position relative to the idle screen */
 .status-bar {
-    position: relative;
-    z-index: 2;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
 
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
 
     min-height: var(--status-bar-height);
     padding: 0 var(--space-6);
@@ -21,63 +26,62 @@
 
     -webkit-backdrop-filter:
         none;
+
+    pointer-events: none;
 }
 
 
-/* JARVIS name and emblem group */
-.status-bar__identity {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-}
-
-
-/* Small rotating-style JARVIS mark */
-.status-bar__mark {
-    width: 12px;
-    height: 12px;
-
-    border: 2px solid var(--color-cyan);
-
-    box-shadow: var(--glow-small);
-
-    transform: rotate(45deg);
-}
-
-
-/* Main JARVIS heading */
-.status-bar__title {
-    margin: 0;
-
-    color: var(--color-cyan-bright);
-
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: 0.42rem;
-
-    text-shadow: var(--glow-small);
-}
-
-
-/* Core version label */
-.status-bar__version {
-    display: block;
-
-    margin-top: var(--space-1);
-
-    color: var(--color-text-muted);
-
-    font-size: 0.55rem;
-    letter-spacing: 0.12rem;
-    text-transform: uppercase;
-}
-
-
-/* Status metric container */
+/* Status metric container — restores interactivity the bar itself
+   opts out of, since it now overlays the content above it. Also the
+   click target for opening/closing the system telemetry dashboard, so
+   only this row (not the whole overlaying bar) is interactive. */
 .status-bar__metrics {
     display: flex;
     align-items: center;
     gap: var(--space-6);
+
+    padding: 8px 14px 8px var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-medium);
+
+    background: transparent;
+
+    font: inherit;
+    color: inherit;
+    text-align: left;
+
+    cursor: pointer;
+    pointer-events: auto;
+
+    transition:
+        border-color var(--duration-fast) var(--ease-standard),
+        background var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+
+.status-bar__metrics:hover,
+.status-bar__metrics:focus-visible {
+    border-color: var(--color-border);
+
+    background: rgba(7, 31, 48, 0.44);
+
+    box-shadow: var(--glow-small);
+}
+
+
+.status-bar__metrics:focus-visible {
+    outline: none;
+}
+
+
+/* System telemetry dashboard is currently open */
+.status-bar__metrics--open {
+    border-color: var(--color-border-strong);
+
+    background: rgba(7, 31, 48, 0.6);
+
+    box-shadow: var(--glow-medium);
 }
 
 

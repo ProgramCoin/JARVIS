@@ -1,73 +1,29 @@
-/* Main Cortex container */
+/* Main Cortex container — solid black to match the idle screen exactly */
 .jarvis-shell {
     position: relative;
     width: 100%;
     min-height: 100vh;
     overflow: hidden;
-    background:
-        radial-gradient(circle at center,
-            #08253b 0%,
-            #03111e 42%,
-            #01060c 100%);
+    background: #000;
     color: #dffbff;
 }
 
-/* Temporary home screen */
-.jarvis-home {
-    display: grid;
-    place-content: center;
-    min-height: 100vh;
-    text-align: center;
-}
 
-.jarvis-home__eyebrow {
-    margin: 0 0 10px;
-    color: #66dff8;
-    letter-spacing: 0.3em;
-}
-
-.jarvis-home h1 {
-    margin: 0 0 24px;
-    font-weight: 400;
-    letter-spacing: 0.1em;
-}
-
-/* Temporary Map Mode button */
-.jarvis-home__map-button {
-    padding: 12px 20px;
-    border: 1px solid rgba(102, 223, 248, 0.7);
-    border-radius: 6px;
-    background: rgba(7, 35, 53, 0.75);
-    color: #c9f8ff;
-    cursor: pointer;
-}
-
-.jarvis-home__map-button:hover {
-    background: rgba(23, 89, 115, 0.75);
-}
-
-/* Full-screen Map Mode */
-.map-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    background: #020811;
-}
-
-/* Temporary close button */
-.map-overlay__close {
+/* Persistent screen-edge illumination — matches the idle screen's own
+   wake glow, but stays lit for the whole awake session instead of
+   fading out once Mission Control takes over */
+.jarvis-shell__edge-glow {
     position: absolute;
-    top: 18px;
-    right: 18px;
-    z-index: 1100;
-    padding: 10px 16px;
-    border: 1px solid rgba(102, 223, 248, 0.75);
-    border-radius: 6px;
-    background: rgba(3, 17, 29, 0.9);
-    color: #c9f8ff;
-    cursor: pointer;
+    inset: 0;
+    z-index: 100;
+
+    pointer-events: none;
+
+    opacity: 1;
+
+    box-shadow:
+        inset 0 0 32px rgba(42, 193, 244, 0.32),
+        inset 0 0 90px rgba(9, 101, 148, 0.22),
+        inset 0 0 180px rgba(2, 45, 73, 0.14);
 }
 
-.map-overlay__close:hover {
-    background: rgba(20, 75, 99, 0.95);
-}

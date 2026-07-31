@@ -3,6 +3,8 @@ import type {
     ChatResponse,
     CoreHealth,
     JarvisStreamEvent,
+    SystemStats,
+    TelemetrySnapshot,
 } from "../types/core";
 
 
@@ -64,6 +66,99 @@ export async function getCoreHealth(
         system: data.system,
         version: data.version,
     };
+}
+
+
+// Retrieve live CPU, memory and GPU utilization from JARVIS Core
+export async function getSystemStats(
+    signal?: AbortSignal,
+): Promise<SystemStats> {
+    const response = await fetch(
+        `${CORE_API_URL}/system/stats`,
+        {
+            method: "GET",
+            headers: {
+                Accept: "application/json",
+            },
+            signal,
+        },
+    );
+
+    if (!response.ok) {
+        throw new Error(
+            `Core system stats request failed with status ${response.status}`,
+        );
+    }
+
+    const data: unknown = await response.json();
+
+    if (
+        typeof data !== "object" ||
+        data === null ||
+        !("cpuPercent" in data) ||
+        typeof data.cpuPercent !== "number" ||
+        !("memoryPercent" in data) ||
+        typeof data.memoryPercent !== "number" ||
+        !("gpuPercent" in data) ||
+        (
+            typeof data.gpuPercent !== "number" &&
+            data.gpuPercent !== null
+        )
+    ) {
+        throw new Error(
+            "Core returned an invalid system stats response",
+        );
+    }
+
+    return {
+        cpuPercent: data.cpuPercent,
+        memoryPercent: data.memoryPercent,
+        gpuPercent: data.gpuPercent,
+    };
+}
+
+
+// Retrieve the full live telemetry snapshot (hardware, containers,
+// latency, internet, and recent logs) from JARVIS Core
+export async function getSystemTelemetry(
+    signal?: AbortSignal,
+): Promise<TelemetrySnapshot> {
+    const response = await fetch(
+        `${CORE_API_URL}/system/telemetry`,
+        {
+            method: "GET",
+            headers: {
+                Accept: "application/json",
+            },
+            signal,
+        },
+    );
+
+    if (!response.ok) {
+        throw new Error(
+            `Core telemetry request failed with status ${response.status}`,
+        );
+    }
+
+    const data: unknown = await response.json();
+
+    if (
+        typeof data !== "object" ||
+        data === null ||
+        !("cpuPercent" in data) ||
+        typeof data.cpuPercent !== "number" ||
+        !("containers" in data) ||
+        !Array.isArray(data.containers) ||
+        !("llmLatency" in data) ||
+        !("recentLogs" in data) ||
+        !Array.isArray(data.recentLogs)
+    ) {
+        throw new Error(
+            "Core returned an invalid telemetry response",
+        );
+    }
+
+    return data as TelemetrySnapshot;
 }
 
 

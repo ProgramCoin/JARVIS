@@ -44,6 +44,10 @@
 
     --content-max-width: 1800px;
 
+    /* Shared reactor size — kept identical between the idle screen and
+       Mission Control so waking never visibly resizes the core */
+    --reactor-size: clamp(210px, 18vw, 286px);
+
 
     /* JARVIS border system */
     --border-thin: 1px solid var(--color-border);
@@ -94,4 +98,13 @@
         "Cascadia Code",
         Consolas,
         monospace;
+}
+
+
+/* Smaller reactor on mobile devices — kept in sync with the idle
+   screen's and Mission Control's own mobile layout breakpoints */
+@media (max-width: 760px) {
+    :root {
+        --reactor-size: clamp(190px, 58vw, 250px);
+    }
 }

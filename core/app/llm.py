@@ -21,26 +21,49 @@ client = AsyncOpenAI(
 )
 
 
-async def ask_jarvis(user_message: str) -> str:
+async def ask_jarvis(
+    user_message: str,
+    system_status: str | None = None,
+) -> str:
     """
     Send a user message to the local Qwen model.
+
+    system_status, when provided, is the current live system telemetry
+    summary — the only sensor/system data JARVIS is permitted to speak
+    about, per JARVIS_SYSTEM_PROMPT's rule against inventing readings.
     """
 
     if not user_message.strip():
         raise ValueError("Message cannot be empty.")
 
-    response = await client.chat.completions.create(
-        model=LLM_MODEL,
-        messages=[
+    messages = [
+        {
+            "role": "system",
+            "content": JARVIS_SYSTEM_PROMPT,
+        },
+    ]
+
+    if system_status:
+        messages.append(
             {
                 "role": "system",
-                "content": JARVIS_SYSTEM_PROMPT,
+                "content": (
+                    "Current live system telemetry (the only system "
+                    "status data you may reference):\n" + system_status
+                ),
             },
-            {
-                "role": "user",
-                "content": user_message,
-            },
-        ],
+        )
+
+    messages.append(
+        {
+            "role": "user",
+            "content": user_message,
+        },
+    )
+
+    response = await client.chat.completions.create(
+        model=LLM_MODEL,
+        messages=messages,
         temperature=0.7,
         max_tokens=500,
     )

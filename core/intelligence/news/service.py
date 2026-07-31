@@ -1,4 +1,5 @@
 # Standard library imports
+import time
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, urlunsplit
 
@@ -6,12 +7,13 @@ from urllib.parse import urlsplit, urlunsplit
 # Intelligence analysis
 from .analyzer import (
     build_intelligence_summary,
+    enrich_reports,
     source_priority,
 )
 
 
 # Intelligence provider
-from .provider import gnews_provider
+from .newsdata import news_provider
 
 
 # Intelligence schemas
@@ -70,6 +72,32 @@ def normalize_title(
     )
 
 
+# How long a location's intelligence response stays cached before a
+# fresh provider lookup is made again. Repeated or auto-refreshed lookups
+# for the same target within this window are served from memory instead
+# of spending the provider's (often tightly limited) daily request quota.
+CACHE_TTL_SECONDS = 15 * 60
+
+
+# Build the cache key for one location/region/limit combination
+def build_cache_key(
+    location: str,
+    region: str | None,
+    limit: int,
+) -> tuple[str, str | None, int]:
+    normalized_region = (
+        region.strip().casefold()
+        if region
+        else None
+    )
+
+    return (
+        location.strip().casefold(),
+        normalized_region,
+        limit,
+    )
+
+
 # Sort recent reports while slightly prioritizing major sources
 def report_sort_key(
     report: IntelligenceReport,
@@ -90,18 +118,45 @@ def report_sort_key(
 
 # Location intelligence service
 class NewsIntelligenceService:
+    def __init__(self) -> None:
+        self._cache: dict[
+            tuple[str, str | None, int],
+            tuple[float, LocationIntelligenceResponse],
+        ] = {}
+
     # Gather, normalize, prioritize and analyze reports
     async def get_location_intelligence(
         self,
         location: str,
+        region: str | None = None,
         limit: int = 8,
     ) -> LocationIntelligenceResponse:
         cleaned_location = " ".join(
             location.split(),
         )
 
-        raw_reports = await gnews_provider.search_location(
+        cache_key = build_cache_key(
+            cleaned_location,
+            region,
+            limit,
+        )
+
+        cached_entry = self._cache.get(
+            cache_key,
+        )
+
+        if cached_entry is not None:
+            cached_at, cached_response = cached_entry
+
+            if (
+                time.monotonic() - cached_at
+                < CACHE_TTL_SECONDS
+            ):
+                return cached_response
+
+        raw_reports = await news_provider.search_location(
             location=cleaned_location,
+            region=region,
             limit=limit,
         )
 
@@ -149,30 +204,44 @@ class NewsIntelligenceService:
             :limit
         ]
 
+        enriched_reports = enrich_reports(
+            selected_reports,
+        )
+
         updated_at = datetime.now(
             timezone.utc,
         )
 
         summary = build_intelligence_summary(
             location=cleaned_location,
-            reports=selected_reports,
+            reports=enriched_reports,
             updated_at=updated_at,
         )
 
-        return LocationIntelligenceResponse(
+        response = LocationIntelligenceResponse(
             location=cleaned_location,
             status=(
                 "ready"
-                if selected_reports
+                if enriched_reports
                 else "empty"
             ),
             reportCount=len(
-                selected_reports,
+                enriched_reports,
             ),
             updatedAt=updated_at,
             summary=summary,
-            reports=selected_reports,
+            reports=enriched_reports,
         )
+
+        # Only successful responses are cached — a failed lookup (e.g. a
+        # transient provider error) is never remembered, so the next
+        # request always retries against the live provider.
+        self._cache[cache_key] = (
+            time.monotonic(),
+            response,
+        )
+
+        return response
 
 
 # Shared service instance

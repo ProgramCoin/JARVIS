@@ -1,5 +1,7 @@
-// React state and reference utilities
+// React state, lifecycle and reference utilities
 import {
+    useCallback,
+    useEffect,
     useRef,
     useState,
 } from "react";
@@ -8,21 +10,24 @@ import {
 // JARVIS interface components
 import ActivityPanel from "../components/ActivityPanel/ActivityPanel";
 import ChatHistory from "../components/ChatHistory/ChatHistory";
-//import JarvisCore from "../components/JarvisCore/JarvisCore";
-//import CortexWorkspace from "../components/Layout/CortexWorkspace";
+import CommandBar from "../components/CommandBar/CommandBar";
 import JarvisShell from "../components/Layout/JarvisShell";
+import { MissionControl } from "../components/MissionControl";
+import { OverlayManager } from "../components/OverlayManager";
 import { Reactor } from "../components/reactor";
-import { ScreenBorder, } from "../components/ScreenBorder";
-import { OverlayManager, } from "../components/OverlayManager";
+import { TelemetryDashboard } from "../components/TelemetryDashboard/TelemetryDashboard";
+
 
 // JARVIS component types
 import type {
-    JarvisState,
-} from "../components/JarvisCore/JarvisCore";
+    ReactorState,
+} from "../components/reactor";
 
 
 // Core connection and API utilities
 import { useCoreHealth } from "../hooks/useCoreHealth";
+import { useSystemStats } from "../hooks/useSystemStats";
+import { useSystemTelemetry } from "../hooks/useSystemTelemetry";
 import { streamChatCommand } from "../services/coreApi";
 
 
@@ -36,7 +41,6 @@ import type {
     ConversationMessage,
     JarvisStreamEvent,
 } from "../types/core";
-import { MissionControl } from "../components/MissionControl";
 
 
 // Create a unique identifier for interface records
@@ -54,7 +58,7 @@ function createTimestamp(): string {
 // Determine the visual state from the Core connection
 function getConnectionState(
     status: "checking" | "online" | "offline",
-): JarvisState {
+): ReactorState {
     switch (status) {
         case "online":
             return "idle";
@@ -85,54 +89,149 @@ function getConnectionMessage(
 }
 
 
-// Supported Cortex interface modes
-type InterfaceMode =
-    | "idle"
-    | "map";
+// Props accepted by the mission-control page
+interface HomeProps {
+    onSleep: () => void;
+}
 
 
 // Main JARVIS mission-control page
-export default function Home() {
+export default function Home({
+    onSleep,
+}: HomeProps) {
     // Read the current Core connection state
     const { status, health } = useCoreHealth();
 
-    // Store the currently displayed Cortex interface mode
-    const [interfaceMode, setInterfaceMode] =
-        useState<InterfaceMode>("idle");
+    // Read live CPU, GPU and memory utilization
+    const systemStats = useSystemStats();
 
-    // Determine whether Map Mode is currently visible
-    const isMapOpen =
-        interfaceMode === "map";
+
+    // Track which background feature (if any) is currently open
+    const [activeFeature, setActiveFeature] =
+        useState<"map" | "telemetry" | null>(null);
+
+    const isMapOpen = activeFeature === "map";
+    const isTelemetryOpen = activeFeature === "telemetry";
+    const isFeatureOpen = activeFeature !== null;
+
+
+    // Only poll telemetry from Core while the dashboard is visible
+    const telemetry = useSystemTelemetry(isTelemetryOpen);
+
 
     // Store the current animated JARVIS state
     const [activeState, setActiveState] =
-        useState<JarvisState>("idle");
+        useState<ReactorState>("idle");
+
 
     // Store the message displayed beneath the central core
     const [responseMessage, setResponseMessage] =
         useState<string | null>(null);
 
+
     // Prevent multiple commands from running simultaneously
     const [isProcessing, setIsProcessing] =
         useState(false);
+
 
     // Store the visible conversation history
     const [messages, setMessages] = useState<
         ConversationMessage[]
     >([]);
 
+
     // Store the visible Core activity timeline
     const [activities, setActivities] = useState<
         ActivityItem[]
     >([]);
 
+
     // Store the active streaming response message ID
     const streamingMessageIdRef =
         useRef<string | null>(null);
 
+
     // Store the active request controller
     const abortControllerRef =
         useRef<AbortController | null>(null);
+
+
+    // Return Cortex to its cinematic idle entry point
+    const sleepInterface = useCallback((): void => {
+        if (isProcessing) {
+            return;
+        }
+
+        onSleep();
+    }, [
+        isProcessing,
+        onSleep,
+    ]);
+
+
+    // Open the map feature
+    function openMap(): void {
+        setActiveFeature("map");
+    }
+
+
+    // Close the active feature and return to the mission-control view
+    function closeFeature(): void {
+        setActiveFeature(null);
+    }
+
+
+    // Open the system telemetry dashboard, or close it if already open
+    function toggleTelemetry(): void {
+        setActiveFeature((current) =>
+            current === "telemetry" ? null : "telemetry",
+        );
+    }
+
+
+    // Support a global keyboard sleep control
+    useEffect(() => {
+        function handleGlobalKeyDown(
+            event: KeyboardEvent,
+        ): void {
+            const target =
+                event.target as HTMLElement | null;
+
+            const isTyping =
+                target?.tagName === "INPUT" ||
+                target?.tagName === "TEXTAREA" ||
+                target?.isContentEditable;
+
+            if (isTyping) {
+                return;
+            }
+
+            if (event.key === "Escape") {
+                event.preventDefault();
+
+                if (isFeatureOpen) {
+                    closeFeature();
+                } else {
+                    sleepInterface();
+                }
+            }
+        }
+
+        window.addEventListener(
+            "keydown",
+            handleGlobalKeyDown,
+        );
+
+        return () => {
+            window.removeEventListener(
+                "keydown",
+                handleGlobalKeyDown,
+            );
+        };
+    }, [
+        isFeatureOpen,
+        sleepInterface,
+    ]);
 
 
     // Add a new activity to the beginning of the timeline
@@ -289,7 +388,8 @@ export default function Home() {
                     "active",
                 );
 
-                const responseMessageId = createId();
+                const responseMessageId =
+                    createId();
 
                 streamingMessageIdRef.current =
                     responseMessageId;
@@ -315,7 +415,9 @@ export default function Home() {
             }
 
             case "response_chunk":
-                appendResponseChunk(event.content);
+                appendResponseChunk(
+                    event.content,
+                );
                 break;
 
             case "response_finished":
@@ -374,9 +476,11 @@ export default function Home() {
         // Cancel any previous unfinished request
         abortControllerRef.current?.abort();
 
-        const controller = new AbortController();
+        const controller =
+            new AbortController();
 
-        abortControllerRef.current = controller;
+        abortControllerRef.current =
+            controller;
 
         // Add the user's command to conversation history
         const userMessage: ConversationMessage = {
@@ -461,27 +565,12 @@ export default function Home() {
         getConnectionMessage(status);
 
 
-    // Show conversation only in idle mode after messages exist
-    const showConversationOverlay =
-        !isMapOpen &&
-        messages.length > 0;
-
-
-    // Show activity only in idle mode while records exist
-    const showActivityOverlay =
-        !isMapOpen &&
-        (
-            isProcessing ||
-            activities.length > 0
-        );
-
-
     // Contextual interface layers shown around the reactor
     const overlays = [
         {
             id: "conversation",
             position: "left" as const,
-            visible: showConversationOverlay,
+            visible: messages.length > 0,
             content: (
                 <ChatHistory
                     messages={messages}
@@ -491,7 +580,9 @@ export default function Home() {
         {
             id: "activity",
             position: "right" as const,
-            visible: showActivityOverlay,
+            visible:
+                isProcessing ||
+                activities.length > 0,
             content: (
                 <ActivityPanel
                     activities={activities}
@@ -500,35 +591,49 @@ export default function Home() {
         },
     ];
 
+
+    // Determine the Mission Control visual mode
+    const missionControlMode =
+        isFeatureOpen
+            ? "feature"
+            : "awake";
+
+
+    // Select which background feature is currently projected
+    const activeFeatureContent =
+        isMapOpen ? (
+            <MapMode />
+        ) : isTelemetryOpen ? (
+            <TelemetryDashboard telemetry={telemetry} />
+        ) : undefined;
+
+
     // Render the complete mission-control interface
     return (
         <JarvisShell
             coreStatus={status}
             coreVersion={health?.version}
-            onCommand={handleCommand}
-            commandDisabled={
-                isProcessing ||
-                status !== "online"
-            }
+            systemStats={systemStats}
+            isTelemetryOpen={isTelemetryOpen}
+            onToggleTelemetry={toggleTelemetry}
         >
-
-            <ScreenBorder state={displayedState} />
-
-
             <MissionControl
-                mode={
-                    isMapOpen
-                        ? "feature"
-                        : "idle"
-                }
-                feature={
-                    <MapMode />
-                }
+                mode={missionControlMode}
+                feature={activeFeatureContent}
+                compactReactor={isTelemetryOpen}
                 reactor={
                     <Reactor
                         state={displayedState}
-                        label="JARVIS"
                         status={displayedMessage}
+                        footer={
+                            <CommandBar
+                                onCommand={handleCommand}
+                                disabled={
+                                    isProcessing ||
+                                    status !== "online"
+                                }
+                            />
+                        }
                     />
                 }
                 overlays={
@@ -537,24 +642,33 @@ export default function Home() {
                     />
                 }
                 controls={
-                    !isMapOpen ? (
+                    isFeatureOpen ? (
                         <button
                             type="button"
-                            onClick={() =>
-                                setInterfaceMode("map")
-                            }
+                            className="mission-control__action-button"
+                            onClick={closeFeature}
                         >
-                            Open Map
+                            {isMapOpen ? "Close Map" : "Close System"}
                         </button>
                     ) : (
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setInterfaceMode("idle")
-                            }
-                        >
-                            Close Map
-                        </button>
+                        <div className="mission-control__action-stack">
+                            <button
+                                type="button"
+                                className="mission-control__action-button"
+                                onClick={sleepInterface}
+                                disabled={isProcessing}
+                            >
+                                Stand By
+                            </button>
+
+                            <button
+                                type="button"
+                                className="mission-control__action-button"
+                                onClick={openMap}
+                            >
+                                Open Map
+                            </button>
+                        </div>
                     )
                 }
             />

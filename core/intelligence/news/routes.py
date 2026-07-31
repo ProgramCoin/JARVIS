@@ -45,6 +45,15 @@ async def get_location_news(
             "recent intelligence reports"
         ),
     ),
+    region: str | None = Query(
+        None,
+        min_length=1,
+        max_length=100,
+        description=(
+            "Optional state/province used to disambiguate "
+            "the location name"
+        ),
+    ),
     limit: int = Query(
         8,
         ge=1,
@@ -57,6 +66,7 @@ async def get_location_news(
             await news_intelligence_service
             .get_location_intelligence(
                 location=location,
+                region=region,
                 limit=limit,
             )
         )

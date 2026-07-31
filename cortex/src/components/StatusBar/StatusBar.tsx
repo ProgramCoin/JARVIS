@@ -1,4 +1,4 @@
-import type { CoreConnectionStatus } from "../../types/core";
+import type { CoreConnectionStatus, SystemStats } from "../../types/core";
 
 type StatusMetricProps = {
     label: string;
@@ -28,6 +28,9 @@ function StatusMetric({
 type StatusBarProps = {
     coreStatus: CoreConnectionStatus;
     coreVersion?: string;
+    systemStats: SystemStats | null;
+    isTelemetryOpen: boolean;
+    onToggleTelemetry: () => void;
 };
 
 function getCoreLabel(status: CoreConnectionStatus): string {
@@ -43,40 +46,59 @@ function getCoreLabel(status: CoreConnectionStatus): string {
     }
 }
 
+function formatPercent(value: number | null | undefined): string {
+    if (value === null || value === undefined) {
+        return "--%";
+    }
+
+    return `${Math.round(value)}%`;
+}
+
 export default function StatusBar({
     coreStatus,
-    coreVersion,
+    systemStats,
+    isTelemetryOpen,
+    onToggleTelemetry,
 }: StatusBarProps) {
     return (
         <header className="status-bar">
-            <div className="status-bar__identity">
-                <span
-                    className="status-bar__mark"
-                    aria-hidden="true"
+            <button
+                type="button"
+                className={[
+                    "status-bar__metrics",
+                    isTelemetryOpen ? "status-bar__metrics--open" : "",
+                ]
+                    .filter(Boolean)
+                    .join(" ")}
+                onClick={onToggleTelemetry}
+                aria-pressed={isTelemetryOpen}
+                aria-label={
+                    isTelemetryOpen
+                        ? "Close system telemetry"
+                        : "Open system telemetry"
+                }
+            >
+                <StatusMetric
+                    label="CPU"
+                    value={formatPercent(systemStats?.cpuPercent)}
                 />
 
-                <div>
-                    <h1 className="status-bar__title">JARVIS</h1>
+                <StatusMetric
+                    label="GPU"
+                    value={formatPercent(systemStats?.gpuPercent)}
+                />
 
-                    {coreVersion && (
-                        <span className="status-bar__version">
-                            CORE {coreVersion}
-                        </span>
-                    )}
-                </div>
-            </div>
-
-            <div className="status-bar__metrics">
-                <StatusMetric label="CPU" value="--%" />
-                <StatusMetric label="GPU" value="--%" />
-                <StatusMetric label="Memory" value="--%" />
+                <StatusMetric
+                    label="Memory"
+                    value={formatPercent(systemStats?.memoryPercent)}
+                />
 
                 <StatusMetric
                     label="Core"
                     value={getCoreLabel(coreStatus)}
                     status={coreStatus}
                 />
-            </div>
+            </button>
         </header>
     );
 }

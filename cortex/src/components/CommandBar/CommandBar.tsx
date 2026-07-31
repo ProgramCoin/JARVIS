@@ -29,7 +29,7 @@ export default function CommandBar({
     }
 
     return (
-        <footer className="command-bar">
+        <div className="command-bar">
             <form
                 className="command-bar__form"
                 onSubmit={handleSubmit}
@@ -57,6 +57,6 @@ export default function CommandBar({
                     {disabled ? "Processing" : "Execute"}
                 </button>
             </form>
-        </footer>
+        </div>
     );
 }

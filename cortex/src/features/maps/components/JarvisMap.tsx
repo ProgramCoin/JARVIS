@@ -38,7 +38,7 @@ interface JarvisMapProps {
 // Default Austin map position
 const DEFAULT_LONGITUDE = -97.7431;
 const DEFAULT_LATITUDE = 30.2672;
-const DEFAULT_ZOOM = 10;
+const DEFAULT_ZOOM = 9;
 
 
 // Animation timing
@@ -400,12 +400,12 @@ export function JarvisMap({
 
         map.flyTo({
             center: [longitude, latitude],
-            zoom: 13,
+            zoom: 11,
             pitch: 22,
             bearing: 0,
             curve: 1.35,
             speed: 1.1,
-            duration: 1600,
+            duration: 2200,
             essential: true,
         });
 
@@ -471,6 +471,13 @@ export function JarvisMap({
 
 
             <TargetIntelligence
+
+                key={
+                    selectedLocation?.displayName ??
+                    selectedLocation?.name ??
+                    "no-target"
+                }
+
                 selectedLocation={selectedLocation}
                 isVisible={
                     showIntel &&

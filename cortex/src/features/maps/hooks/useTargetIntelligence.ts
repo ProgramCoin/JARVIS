@@ -24,9 +24,25 @@ interface IntelligenceRequestState {
 }
 
 
+// Refresh the active target's intelligence feed on this interval
+const REFRESH_INTERVAL_MS = 15 * 60 * 1000;
+
+
+// Build a stable identity for one (name, region) request
+function buildRequestKey(
+    name: string,
+    region: string | null,
+): string {
+    return region
+        ? `${name}::${region}`
+        : name;
+}
+
+
 // Load intelligence for the active target
 export function useTargetIntelligence(
-    locationQuery: string | null,
+    locationName: string | null,
+    region: string | null,
 ) {
     const [requestState, setRequestState] =
         useState<IntelligenceRequestState>({
@@ -36,43 +52,58 @@ export function useTargetIntelligence(
         });
 
 
-    // Normalize the query so whitespace-only changes do not refetch
-    const normalizedQuery = useMemo(
-        () => locationQuery?.trim() || null,
-        [locationQuery],
+    // Normalize so whitespace-only changes do not refetch
+    const normalizedName = useMemo(
+        () => locationName?.trim() || null,
+        [locationName],
+    );
+
+    const normalizedRegion = useMemo(
+        () => region?.trim() || null,
+        [region],
     );
 
 
     // Fetch whenever the selected target changes
     useEffect(() => {
-        if (!normalizedQuery) {
+        if (!normalizedName) {
             return;
         }
 
-        const requestKey = normalizedQuery;
+        const targetName = normalizedName;
+
+        const requestKey = buildRequestKey(
+            targetName,
+            normalizedRegion,
+        );
 
         const abortController =
             new AbortController();
 
-        async function loadIntelligence() {
-            // Yield once so state updates do not run synchronously
-            // inside the effect body.
-            await Promise.resolve();
+        async function loadIntelligence(
+            isInitialLoad: boolean,
+        ) {
+            if (isInitialLoad) {
+                // Yield once so state updates do not run synchronously
+                // inside the effect body.
+                await Promise.resolve();
 
-            if (abortController.signal.aborted) {
-                return;
+                if (abortController.signal.aborted) {
+                    return;
+                }
+
+                setRequestState({
+                    requestKey,
+                    data: null,
+                    error: null,
+                });
             }
-
-            setRequestState({
-                requestKey,
-                data: null,
-                error: null,
-            });
 
             try {
                 const data =
                     await fetchTargetIntelligence(
-                        requestKey,
+                        targetName,
+                        normalizedRegion,
                         abortController.signal,
                     );
 
@@ -102,25 +133,38 @@ export function useTargetIntelligence(
                     return;
                 }
 
-                setRequestState({
-                    requestKey,
-                    data: null,
-                    error:
-                        "Intelligence feed unavailable.",
-                });
+                // A failed background refresh keeps the last known-good
+                // feed on screen instead of replacing it with an error.
+                if (isInitialLoad) {
+                    setRequestState({
+                        requestKey,
+                        data: null,
+                        error:
+                            "Intelligence feed unavailable.",
+                    });
+                }
             }
         }
 
-        void loadIntelligence();
+        void loadIntelligence(true);
+
+        const refreshIntervalId =
+            window.setInterval(() => {
+                void loadIntelligence(false);
+            }, REFRESH_INTERVAL_MS);
 
         return () => {
             abortController.abort();
+            window.clearInterval(refreshIntervalId);
         };
-    }, [normalizedQuery]);
+    }, [
+        normalizedName,
+        normalizedRegion,
+    ]);
 
 
     // Expose an idle state when no target is selected
-    if (!normalizedQuery) {
+    if (!normalizedName) {
         return {
             intelligence: null,
             isLoading: false,
@@ -129,10 +173,15 @@ export function useTargetIntelligence(
     }
 
 
-    // A changed query is loading until its request state catches up
+    // A changed target is loading until its request state catches up
+    const requestKey = buildRequestKey(
+        normalizedName,
+        normalizedRegion,
+    );
+
     const isCurrentRequest =
         requestState.requestKey ===
-        normalizedQuery;
+        requestKey;
 
     return {
         intelligence:

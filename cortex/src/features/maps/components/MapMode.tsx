@@ -1,10 +1,17 @@
 // React state utilities
-import { useState } from "react";
+import {
+    useState,
+} from "react";
 
 
 // Map feature components
-import { JarvisMap } from "./JarvisMap";
-import { MapControls } from "./MapControls";
+import {
+    JarvisMap,
+} from "./JarvisMap";
+
+import {
+    MapControls,
+} from "./MapControls";
 
 
 // Map feature types
@@ -23,7 +30,17 @@ export function MapMode() {
     const [
         selectedLocation,
         setSelectedLocation,
-    ] = useState<LocationResult | null>(null);
+    ] = useState<LocationResult | null>(
+        null,
+    );
+
+
+    // Clear the active map target
+    function clearSelectedLocation(): void {
+        setSelectedLocation(
+            null,
+        );
+    }
 
 
     return (
@@ -31,6 +48,9 @@ export function MapMode() {
             <MapControls
                 onLocationSelected={
                     setSelectedLocation
+                }
+                onLocationCleared={
+                    clearSelectedLocation
                 }
             />
 

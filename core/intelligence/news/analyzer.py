@@ -10,6 +10,10 @@ from .schemas import (
 )
 
 
+# Intelligence scoring
+from .scoring import score_report
+
+
 # Well-known sources receive a slight display priority
 PRIORITY_SOURCES = (
     "Reuters",
@@ -161,53 +165,6 @@ CATEGORY_KEYWORDS: dict[str, tuple[str, ...]] = {
 }
 
 
-# Keywords that indicate potentially serious intelligence
-HIGH_SEVERITY_KEYWORDS = (
-    "active shooter",
-    "airstrike",
-    "assassination",
-    "bombing",
-    "catastrophic",
-    "chemical leak",
-    "critical emergency",
-    "deadly attack",
-    "earthquake",
-    "evacuation order",
-    "explosion",
-    "fatal shooting",
-    "hostage",
-    "hurricane warning",
-    "major cyberattack",
-    "mass casualty",
-    "missile",
-    "state of emergency",
-    "terrorist attack",
-    "tornado warning",
-    "tsunami warning",
-)
-
-
-# Keywords that indicate elevated concern
-MEDIUM_SEVERITY_KEYWORDS = (
-    "accident",
-    "advisory",
-    "arrest",
-    "cyberattack",
-    "disruption",
-    "emergency",
-    "flood",
-    "investigation",
-    "outage",
-    "protest",
-    "road closure",
-    "severe weather",
-    "storm",
-    "strike",
-    "traffic delay",
-    "warning",
-)
-
-
 # Convert report fields into searchable text
 def report_search_text(
     report: IntelligenceReport,
@@ -259,49 +216,21 @@ def classify_report(
     return matched_categories
 
 
-# Determine the severity of an individual report
-def calculate_report_severity(
-    report: IntelligenceReport,
-) -> str:
-    searchable_text = report_search_text(
-        report,
-    )
-
-    if any(
-        keyword.casefold() in searchable_text
-        for keyword in HIGH_SEVERITY_KEYWORDS
-    ):
-        return "critical"
-
-    if any(
-        keyword.casefold() in searchable_text
-        for keyword in MEDIUM_SEVERITY_KEYWORDS
-    ):
-        return "important"
-
-    if source_priority(report.source) < len(
-        PRIORITY_SOURCES,
-    ):
-        return "advisory"
-
-    return "informational"
-
-
-# Add categories and severity to one report
+# Add categories and weighted intelligence analysis to one report
 def enrich_report(
     report: IntelligenceReport,
 ) -> IntelligenceReport:
-    return report.model_copy(
+    categorized_report = report.model_copy(
         update={
             "categories": classify_report(
-                report,
-            ),
-            "severity": calculate_report_severity(
                 report,
             ),
         },
     )
 
+    return score_report(
+        categorized_report,
+    )
 
 # Add categories and severity to all reports
 def enrich_reports(
@@ -455,7 +384,7 @@ def build_brief(
 ) -> str:
     if not reports:
         return (
-            f"No current intelligence reports were found for "
+            f"No current reports were found for "
             f"{location}. Monitoring remains active."
         )
 
@@ -517,7 +446,7 @@ def build_brief(
     if category_text:
         return (
             f"{location} is showing {activity_description} reporting "
-            f"activity. Current intelligence is primarily focused on "
+            f"activity. "
             f"{category_text}. {risk_statement}"
         )
 

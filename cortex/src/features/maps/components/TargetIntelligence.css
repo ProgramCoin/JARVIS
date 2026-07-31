@@ -1,17 +1,153 @@
 /* Extended target-intelligence layout */
 .jarvis-map__intel {
+    display: flex;
+    flex-direction: column;
+
     width: min(410px, calc(100% - 44px));
-    max-height: calc(100% - 44px);
+    height: calc(100% - 12px);
+    max-height: 800px;
+    min-height: 0;
+
+    /* Raise the complete panel slightly without affecting its sizing */
+    translate: 0 -10px;
+
     overflow: hidden;
 }
 
 
 /* Keep intelligence content above panel decoration */
+.jarvis-map__target-identity,
 .jarvis-map__briefing,
 .jarvis-map__feed,
 .jarvis-map__intel-grid {
     position: relative;
     z-index: 1;
+}
+
+
+/* Target identity and location metadata */
+.jarvis-map__target-identity {
+    display: grid;
+    gap: 4px;
+
+    flex: 0 0 auto;
+
+    margin-bottom: 8px;
+}
+
+
+
+
+/* Latitude and longitude cards */
+.jarvis-map__target-coordinates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    margin-top: 0;
+}
+
+
+.jarvis-map__target-coordinates>div {
+    display: grid;
+    gap: 4px;
+
+    min-width: 0;
+
+    padding: 8px 10px;
+
+    border:
+        1px solid rgba(53, 231, 255, 0.12);
+
+    background:
+        linear-gradient(135deg,
+            rgba(53, 231, 255, 0.04),
+            transparent 58%),
+        rgba(0, 8, 14, 0.34);
+
+    box-shadow:
+        inset 0 0 18px rgba(53, 231, 255, 0.02);
+}
+
+
+/* Metadata labels */
+.jarvis-map__target-coordinates span,
+.jarvis-map__target-designation span {
+    color:
+        rgba(139, 211, 221, 0.5);
+
+    font-size:
+        7px;
+
+    font-weight:
+        700;
+
+    letter-spacing:
+        0.16em;
+
+    text-transform:
+        uppercase;
+}
+
+
+
+.jarvis-map__intel-local {
+    margin: 0;
+
+    color: rgba(214, 247, 252, 0.72);
+
+    font-size: 14px;
+
+    line-height: 1.1;
+}
+
+
+/* Metadata values */
+.jarvis-map__target-coordinates strong,
+.jarvis-map__target-designation strong {
+    overflow:
+        hidden;
+
+    color:
+        rgba(219, 252, 255, 0.9);
+
+    font-size:
+        10px;
+
+    font-weight:
+        600;
+
+    letter-spacing:
+        0.04em;
+
+    text-overflow:
+        ellipsis;
+
+    white-space:
+        nowrap;
+}
+
+
+/* Geospatial designation card */
+.jarvis-map__target-designation {
+    display: grid;
+    gap: 4px;
+
+    min-width: 0;
+
+    padding: 8px 10px;
+
+    border:
+        1px solid rgba(53, 231, 255, 0.12);
+
+    background:
+        linear-gradient(135deg,
+            rgba(53, 231, 255, 0.04),
+            transparent 58%),
+        rgba(0, 8, 14, 0.34);
+
+    box-shadow:
+        inset 0 0 18px rgba(53, 231, 255, 0.02);
 }
 
 
@@ -46,19 +182,162 @@
 }
 
 
-/* Intelligence summary */
+/* Intelligence summary container */
 .jarvis-map__briefing {
-    margin-bottom: 12px;
-    padding: 11px;
+    cursor: pointer;
 
-    border: 1px solid rgba(53, 231, 255, 0.1);
+    transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+
 
     background:
         linear-gradient(135deg,
-            rgba(53, 231, 255, 0.045),
+            rgba(53, 231, 255, 0.07),
             transparent 54%),
-        rgba(0, 8, 14, 0.36);
+        rgba(0, 10, 18, 0.48);
+
+    border-color:
+        rgba(53, 231, 255, 0.22);
+
+    box-shadow:
+        inset 0 0 18px rgba(53, 231, 255, 0.04);
 }
+
+
+.jarvis-map__briefing:hover {
+    background:
+        linear-gradient(135deg,
+            rgba(53, 231, 255, 0.07),
+            transparent 54%),
+        rgba(0, 10, 18, 0.48);
+
+    border-color:
+        rgba(53, 231, 255, 0.22);
+
+    box-shadow:
+        inset 0 0 18px rgba(53, 231, 255, 0.04);
+}
+
+
+.jarvis-map__briefing:active {
+    transform: scale(0.998);
+
+    background:
+        linear-gradient(135deg,
+            rgba(53, 231, 255, 0.09),
+            transparent 54%),
+        rgba(0, 12, 20, 0.58);
+}
+
+
+/* Intelligence summary toggle */
+.jarvis-map__briefing-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 10px;
+
+    border: 0;
+    outline: 0;
+
+    background: transparent;
+    color: inherit;
+
+    font-family: inherit;
+    text-align: left;
+
+    appearance: none;
+    cursor: pointer;
+}
+
+
+
+
+/* Summary title */
+.jarvis-map__briefing-toggle-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    flex: 0 0 auto;
+
+    color:
+        rgba(128, 231, 243, 0.68);
+
+    font-size: 8px;
+    font-weight: 700;
+
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+
+/* Summary arrow */
+.jarvis-map__briefing-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 10px;
+
+    color:
+        rgba(80, 235, 255, 0.9);
+
+    font-size: 10px;
+}
+
+
+/* Summary compact status */
+.jarvis-map__briefing-toggle-status {
+    min-width: 0;
+    overflow: hidden;
+
+    color:
+        rgba(145, 238, 248, 0.5);
+
+    font-size: 7px;
+    font-weight: 700;
+
+    letter-spacing: 0.08em;
+
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+
+/* Expandable summary content */
+.jarvis-map__briefing-content {
+    max-height: 640px;
+    padding:
+        0 10px 10px;
+
+    overflow: hidden;
+
+    opacity: 1;
+
+    transition:
+        max-height 250ms ease,
+        padding 250ms ease,
+        opacity 180ms ease;
+}
+
+
+/* Collapsed summary content */
+.jarvis-map__briefing--collapsed .jarvis-map__briefing-content {
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+
+    opacity: 0;
+}
+
 
 
 .jarvis-map__brief {
@@ -66,7 +345,7 @@
 
     color: rgba(205, 248, 252, 0.8);
 
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.55;
 
     letter-spacing: 0.025em;
@@ -79,7 +358,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
 
-    margin-top: 10px;
+    margin-top: 8px;
 }
 
 
@@ -131,7 +410,8 @@
 .jarvis-map__activity--high {
     color: rgba(255, 128, 128, 0.94) !important;
 
-    text-shadow: 0 0 9px rgba(255, 79, 79, 0.22);
+    text-shadow:
+        0 0 9px rgba(255, 79, 79, 0.22);
 }
 
 
@@ -141,7 +421,8 @@
     flex-wrap: wrap;
     gap: 5px;
 
-    margin-top: 9px;
+    max-height: 42px;
+    margin-top: 7px;
 }
 
 
@@ -167,6 +448,8 @@
     align-items: center;
     gap: 8px;
 
+    min-height: 42px;
+
     color: rgba(168, 235, 242, 0.62);
 
     font-size: 9px;
@@ -191,40 +474,131 @@
 
     background: rgba(78, 239, 255, 0.94);
 
-    box-shadow: 0 0 9px rgba(53, 231, 255, 0.72);
+    box-shadow:
+        0 0 9px rgba(53, 231, 255, 0.72);
 
-    animation: jarvis-intelligence-loading 900ms ease-in-out infinite;
+    animation:
+        jarvis-intelligence-loading 900ms ease-in-out infinite;
 }
 
 
-/* Intelligence feed */
+
+/* Intelligence feed fills all remaining panel space */
 .jarvis-map__feed {
-    margin-bottom: 12px;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+
+    min-height: 0;
+    margin-bottom: 0;
 }
 
 
+/* Scrollable intelligence report list */
 .jarvis-map__feed-list {
-    display: grid;
-    gap: 6px;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
 
-    max-height: 240px;
-    padding-right: 3px;
+    gap: 5px;
+
+    min-height: 0;
+
+    padding-right: 5px;
+    padding-bottom: 12px;
 
     overflow-y: auto;
+    overflow-x: hidden;
 
+    overscroll-behavior: contain;
+
+    scrollbar-gutter: stable;
     scrollbar-width: thin;
     scrollbar-color:
         rgba(53, 231, 255, 0.28) rgba(1, 9, 15, 0.28);
+
+    scroll-behavior: smooth;
 }
 
 
+/* Chromium scrollbar styling */
+.jarvis-map__feed-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+
+.jarvis-map__feed-list::-webkit-scrollbar-track {
+    background: rgba(1, 9, 15, 0.28);
+}
+
+
+.jarvis-map__feed-list::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+
+    background: rgba(53, 231, 255, 0.28);
+}
+
+
+/* Empty and loading feed surface */
+.jarvis-map__feed-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+
+    min-height: 120px;
+    padding: 18px;
+
+    border: 1px solid rgba(53, 231, 255, 0.08);
+
+    background:
+        linear-gradient(135deg,
+            rgba(53, 231, 255, 0.035),
+            transparent 58%),
+        rgba(0, 8, 14, 0.34);
+
+    color: rgba(151, 222, 231, 0.5);
+
+    font-size: 8px;
+    line-height: 1.55;
+
+    letter-spacing: 0.07em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+
+/* Empty-state title */
+.jarvis-map__feed-state-title {
+    color: rgba(187, 241, 247, 0.72);
+
+    font-size: 9px;
+    font-weight: 700;
+
+    letter-spacing: 0.14em;
+}
+
+
+/* Feed error state */
+.jarvis-map__feed-state--error {
+    color: rgba(255, 157, 157, 0.82);
+}
+
+
+/* Individual intelligence report */
 .jarvis-map__report {
     position: relative;
 
     display: grid;
     gap: 5px;
 
+    flex: 0 0 auto;
+    min-height: 68px;
+
     padding: 9px 10px 9px 12px;
+
+    font-size: 11px;
 
     overflow: hidden;
 
@@ -243,6 +617,7 @@
         border-color 150ms ease,
         background 150ms ease,
         transform 150ms ease;
+
 }
 
 
@@ -270,7 +645,8 @@
             transparent 56%),
         rgba(0, 12, 19, 0.62);
 
-    transform: translateX(2px);
+    transform:
+        translateX(2px);
 }
 
 
@@ -283,7 +659,7 @@
 
     color: rgba(143, 220, 229, 0.48);
 
-    font-size: 7px;
+    font-size: 9px;
     font-weight: 700;
 
     letter-spacing: 0.12em;
@@ -336,6 +712,7 @@
 
 .jarvis-map__report--advisory .jarvis-map__severity {
     color: rgba(133, 199, 255, 0.94);
+    font-size: 9px;
 }
 
 
@@ -365,12 +742,16 @@
     0%,
     100% {
         opacity: 0.35;
-        transform: scale(0.78);
+
+        transform:
+            scale(0.78);
     }
 
     50% {
         opacity: 1;
-        transform: scale(1.08);
+
+        transform:
+            scale(1.08);
     }
 }
 
@@ -378,13 +759,12 @@
 /* Compact layout on smaller screens */
 @media (max-width: 760px) {
     .jarvis-map__intel {
+        height: min(66vh, 560px);
         max-height: min(66vh, 560px);
-
-        overflow-y: auto;
     }
 
-    .jarvis-map__feed-list {
-        max-height: 180px;
+    .jarvis-map__feed-state {
+        min-height: 90px;
     }
 }
 

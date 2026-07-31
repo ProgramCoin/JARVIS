@@ -1,7 +1,9 @@
 # Standard library imports
 import asyncio
 import json
+import logging
 from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 
 
 # FastAPI imports
@@ -28,11 +30,37 @@ from pydantic import BaseModel, Field
 from app.llm import ask_jarvis
 
 
+# System telemetry
+from app.system import router as system_router
+
+from app.telemetry import (
+    format_status_summary,
+    get_latest_snapshot,
+    router as telemetry_router,
+    start_background_refresh,
+)
+
+from app.latency import llm_latency
+from app.log_buffer import install_log_buffer
+
+
+# Start background telemetry collection alongside the application
+@asynccontextmanager
+async def lifespan(
+    app: FastAPI,
+):
+    install_log_buffer()
+    start_background_refresh()
+
+    yield
+
+
 # Create the FastAPI application
 app = FastAPI(
     title="JARVIS Core",
     description="Backend intelligence and orchestration service for JARVIS.",
     version="0.2.0",
+    lifespan=lifespan,
 )
 
 app.include_router(
@@ -42,6 +70,17 @@ app.include_router(
 app.include_router(
     news_intelligence_router,
 )
+
+app.include_router(
+    system_router,
+)
+
+app.include_router(
+    telemetry_router,
+)
+
+logger = logging.getLogger(__name__)
+
 
 # Allow Cortex to communicate with Core during development
 app.add_middleware(
@@ -116,8 +155,24 @@ async def chat(request: ChatRequest) -> ChatResponse:
         )
 
     try:
-        # Run the synchronous AI function without blocking FastAPI
-        response_text = await ask_jarvis(message)
+        # Run the synchronous AI function without blocking FastAPI,
+        # timing it so JARVIS's own latency trend stays current
+        with llm_latency.measure():
+            status_summary = format_status_summary(
+                get_latest_snapshot(),
+            )
+
+            response_text = await ask_jarvis(
+                message,
+                system_status=status_summary,
+            )
+
+        logger.info(
+            "Chat command processed in %.0fms (%d chars in, %d chars out).",
+            (llm_latency.latest_ms or 0),
+            len(message),
+            len(response_text),
+        )
 
         # Return the completed AI response
         return ChatResponse(
@@ -126,6 +181,11 @@ async def chat(request: ChatRequest) -> ChatResponse:
 
     except Exception as error:
         # Return a useful API error when the AI request fails
+        logger.error(
+            "Chat command failed: %s",
+            error,
+        )
+
         raise HTTPException(
             status_code=503,
             detail=f"JARVIS could not generate a response: {error}",
@@ -170,8 +230,17 @@ async def stream_chat(
                 },
             )
 
-            # Await the asynchronous AI function
-            response_text = await ask_jarvis(message)
+            # Await the asynchronous AI function, timing it so
+            # JARVIS's own latency trend stays current
+            with llm_latency.measure():
+                status_summary = format_status_summary(
+                    get_latest_snapshot(),
+                )
+
+                response_text = await ask_jarvis(
+                    message,
+                    system_status=status_summary,
+                )
 
             # Tell Cortex that the response is beginning
             yield create_sse_event(
@@ -207,11 +276,23 @@ async def stream_chat(
                 },
             )
 
+            logger.info(
+                "Streamed chat command processed in %.0fms (%d chars in, %d chars out).",
+                (llm_latency.latest_ms or 0),
+                len(message),
+                len(response_text),
+            )
+
         except asyncio.CancelledError:
             # Stop processing if Cortex closes the connection
             raise
 
         except Exception as error:
+            logger.error(
+                "Streamed chat command failed: %s",
+                error,
+            )
+
             # Send failures through the event stream
             yield create_sse_event(
                 "stream_error",
