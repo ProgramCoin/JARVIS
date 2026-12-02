@@ -34,3 +34,6 @@ cortex/public/audio/
 # Nested repositories, not part of JARVIS
 cortex/InstantMesh/
 cortex/commit/
+
+# Claude Code settings (local only)
+.claude/
