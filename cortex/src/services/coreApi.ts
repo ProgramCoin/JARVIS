@@ -6,12 +6,10 @@ import type {
     SystemStats,
     TelemetrySnapshot,
 } from "../types/core";
+import { CORE_API_URL } from "./apiBase";
 
 
 // Read the Core API address from the Cortex environment
-const CORE_API_URL =
-    import.meta.env.VITE_CORE_API_URL ??
-    "http://localhost:9000";
 
 
 // Callbacks used while reading a streaming response
@@ -103,6 +101,11 @@ export async function getSystemStats(
         (
             typeof data.gpuPercent !== "number" &&
             data.gpuPercent !== null
+        ) ||
+        !("gpu0Percent" in data) ||
+        (
+            typeof data.gpu0Percent !== "number" &&
+            data.gpu0Percent !== null
         )
     ) {
         throw new Error(
@@ -114,6 +117,7 @@ export async function getSystemStats(
         cpuPercent: data.cpuPercent,
         memoryPercent: data.memoryPercent,
         gpuPercent: data.gpuPercent,
+        gpu0Percent: data.gpu0Percent,
     };
 }
 
@@ -221,6 +225,56 @@ export async function sendChatCommand(
     return {
         response: data.response,
     };
+}
+
+
+// Render text as speech in JARVIS's cloned voice, returning playable
+// audio — used by voice control to speak command acknowledgments and
+// chat replies aloud
+export async function speakText(
+    text: string,
+    signal?: AbortSignal,
+): Promise<Blob> {
+    const response = await fetch(
+        `${CORE_API_URL}/voice/speak`,
+        {
+            method: "POST",
+            headers: {
+                Accept: "audio/mpeg",
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                text,
+            }),
+            signal,
+        },
+    );
+
+    // Reject unsuccessful voice responses
+    if (!response.ok) {
+        let errorMessage =
+            `Core voice request failed with status ${response.status}`;
+
+        try {
+            const errorData: unknown =
+                await response.json();
+
+            if (
+                typeof errorData === "object" &&
+                errorData !== null &&
+                "detail" in errorData &&
+                typeof errorData.detail === "string"
+            ) {
+                errorMessage = errorData.detail;
+            }
+        } catch {
+            // Keep the default error message
+        }
+
+        throw new Error(errorMessage);
+    }
+
+    return response.blob();
 }
 
 

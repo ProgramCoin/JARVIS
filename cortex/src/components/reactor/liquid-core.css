@@ -1,5 +1,7 @@
-/* Shared liquid-plasma reactor visual — used by both the idle screen and
-   Mission Control so JARVIS presents one consistent core everywhere */
+/* JARVIS reactor core — a plain, static mark used by both the idle
+   screen and Mission Control so JARVIS presents one consistent core
+   everywhere. No animation, no glow, no decorative background layers —
+   just a dark chamber carrying the JARVIS wordmark. */
 .liquid-core {
     position: relative;
 
@@ -13,34 +15,7 @@
 }
 
 
-/* Wide halo behind the liquid plasma */
-.liquid-core__ambient-glow {
-    position: absolute;
-    inset: -24%;
-
-    border-radius: 50%;
-
-    background:
-        radial-gradient(circle,
-            rgba(var(--reactor-accent), 0.12) 0%,
-            rgba(var(--reactor-accent), 0.045) 38%,
-            transparent 72%);
-
-    filter:
-        blur(24px);
-
-    opacity: 0.64;
-
-    transition:
-        opacity 700ms ease,
-        transform 900ms ease;
-
-    animation:
-        liquid-core-breathe 6.8s ease-in-out infinite;
-}
-
-
-/* SVG liquid shell */
+/* SVG shell holding the hub and wordmark */
 .liquid-core__halo {
     position: absolute;
     inset: 0;
@@ -54,210 +29,119 @@
 }
 
 
-/* Dark glass interior — flat, no accent glow */
-.liquid-core__glass-field {
-    stroke: none;
+/* Dark chamber at the center */
+.liquid-core__hub {
+    fill: rgba(4, 20, 32, 0.97);
+    stroke: rgba(var(--reactor-accent), 0.5);
+    stroke-width: 1.5;
 }
 
 
-/* Particle region inside the halo */
-.liquid-core__particle-field {
-    position: absolute;
-    left: 50%;
-    top: 50%;
+/* JARVIS wordmark centered inside the hub */
+.liquid-core__wordmark {
+    fill: rgba(236, 252, 255, 0.95);
 
-    width: 56%;
-    aspect-ratio: 1;
+    font-family: "Rajdhani", "Orbitron", system-ui, sans-serif;
+    font-size: 22px;
+    font-weight: 700;
 
-    overflow: hidden;
+    letter-spacing: 0.14em;
 
-    border-radius: 50%;
-
-    transform:
-        translate(-50%, -50%);
-
-    pointer-events: none;
-}
-
-
-/* One orbital particle path */
-.liquid-core__particle-orbit {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-
-    width: 0;
-    height: 0;
-
-    opacity:
-        var(--particle-opacity);
-
-    transform-origin:
-        center;
-
-    animation:
-        liquid-core-particle-orbit var(--particle-duration) linear var(--particle-delay) infinite;
-
-    transition:
-        opacity 600ms ease;
-}
-
-
-/* One visible particle */
-.liquid-core__particle {
-    position: absolute;
-
-    width:
-        var(--particle-size);
-
-    height:
-        var(--particle-size);
-
-    border-radius: 50%;
-
-    background:
-        rgba(221, 251, 255, 0.96);
-
-    box-shadow:
-        0 0 4px rgba(var(--reactor-accent), 0.88),
-        0 0 9px rgba(var(--reactor-accent), 0.34);
-
-    transform:
-        translate(-50%, -50%);
-}
-
-
-/* JARVIS identity inside the reactor */
-.liquid-core__label {
-    position: relative;
-    z-index: 5;
-
-    font-family:
-        "Rajdhani",
-        "Orbitron",
-        system-ui,
-        sans-serif;
-
-    font-size:
-        clamp(15px, 1.25vw, 19px);
-
-    font-weight: 600;
-
-    letter-spacing: 0.2em;
-
-    color:
-        rgba(229, 252, 255, 0.93);
-
-    text-shadow:
-        0 0 5px rgba(var(--reactor-accent), 0.56),
-        0 0 14px rgba(var(--reactor-accent), 0.42);
-
-    animation:
-        liquid-core-label-breathe 5.4s ease-in-out infinite;
+    filter:
+        drop-shadow(0 0 10px rgba(var(--reactor-accent), 0.7));
 }
 
 
 /* Active: reactor is engaged (listening / thinking / executing / speaking) */
-.liquid-core--active .liquid-core__ambient-glow {
-    opacity: 1;
-
-    transform:
-        scale(1.22);
+.liquid-core--active .liquid-core__hub {
+    stroke: rgba(var(--reactor-accent), 0.85);
 }
 
+.liquid-core--active .liquid-core__wordmark {
+    fill: rgba(var(--reactor-accent), 1);
+}
 
-.liquid-core--active .liquid-core__particle-orbit {
-    animation-duration:
-        calc(var(--particle-duration) * 0.28);
+.liquid-core--active .liquid-core__wave-bar {
+    fill: rgba(var(--reactor-accent), 0.95);
 }
 
 
 /* Urgent: something needs attention (error) */
-.liquid-core--urgent {
-    animation:
-        liquid-core-urgent-pulse 640ms ease-in-out infinite alternate;
+.liquid-core--urgent .liquid-core__hub {
+    stroke: rgba(255, 92, 92, 0.9);
+}
+
+.liquid-core--urgent .liquid-core__wordmark {
+    fill: rgba(255, 92, 92, 1);
+
+    filter:
+        drop-shadow(0 0 10px rgba(255, 92, 92, 0.7));
+}
+
+.liquid-core--urgent .liquid-core__wave-bar {
+    fill: rgba(255, 92, 92, 0.9);
 }
 
 
-.liquid-core--urgent .liquid-core__ambient-glow {
-    opacity: 1;
+/* Sound-wave equalizer — a row of bars under the wordmark. Each bar is a
+   full-height rect scaled about its own centre, so it grows symmetrically
+   up and down. At rest the row breathes slowly; while JARVIS is
+   responding it swings into a live equalizer. */
+.liquid-core__wave-bar {
+    fill: rgba(var(--reactor-accent), 0.8);
 
-    transform:
-        scale(1.3);
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scaleY(0.12);
+
+    filter: drop-shadow(0 0 4px rgba(var(--reactor-accent), 0.5));
+
+    animation: liquid-core-wave-idle 3s ease-in-out infinite;
+}
+
+/* Staggered phases so the row never moves as one block */
+.liquid-core__wave-bar:nth-child(1) { animation-delay: -0.2s; }
+.liquid-core__wave-bar:nth-child(2) { animation-delay: -1.4s; }
+.liquid-core__wave-bar:nth-child(3) { animation-delay: -0.7s; }
+.liquid-core__wave-bar:nth-child(4) { animation-delay: -2.1s; }
+.liquid-core__wave-bar:nth-child(5) { animation-delay: -1.0s; }
+.liquid-core__wave-bar:nth-child(6) { animation-delay: -2.6s; }
+.liquid-core__wave-bar:nth-child(7) { animation-delay: -0.4s; }
+.liquid-core__wave-bar:nth-child(8) { animation-delay: -1.8s; }
+.liquid-core__wave-bar:nth-child(9) { animation-delay: -0.9s; }
+
+.liquid-core--responding .liquid-core__wave-bar {
+    fill: rgba(var(--reactor-accent), 1);
+    animation-name: liquid-core-wave;
+    animation-duration: 0.85s;
+}
+
+/* Per-bar tempo, so the equalizer reads as an organic waveform */
+.liquid-core--responding .liquid-core__wave-bar:nth-child(1) { animation-duration: 0.86s; }
+.liquid-core--responding .liquid-core__wave-bar:nth-child(2) { animation-duration: 1.08s; }
+.liquid-core--responding .liquid-core__wave-bar:nth-child(3) { animation-duration: 0.74s; }
+.liquid-core--responding .liquid-core__wave-bar:nth-child(4) { animation-duration: 1.16s; }
+.liquid-core--responding .liquid-core__wave-bar:nth-child(5) { animation-duration: 0.92s; }
+.liquid-core--responding .liquid-core__wave-bar:nth-child(6) { animation-duration: 0.8s; }
+.liquid-core--responding .liquid-core__wave-bar:nth-child(7) { animation-duration: 1.04s; }
+.liquid-core--responding .liquid-core__wave-bar:nth-child(8) { animation-duration: 0.88s; }
+.liquid-core--responding .liquid-core__wave-bar:nth-child(9) { animation-duration: 0.98s; }
+
+@keyframes liquid-core-wave-idle {
+    0%, 100% { transform: scaleY(0.1); }
+    50%      { transform: scaleY(0.22); }
+}
+
+@keyframes liquid-core-wave {
+    0%   { transform: scaleY(0.2); }
+    50%  { transform: scaleY(1); }
+    100% { transform: scaleY(0.2); }
 }
 
 
-.liquid-core--urgent .liquid-core__particle-orbit {
-    animation-duration:
-        calc(var(--particle-duration) * 0.16);
-}
-
-
-/* Slow reactor light breathing */
-@keyframes liquid-core-breathe {
-
-    0%,
-    100% {
-        opacity: 0.48;
-        transform: scale(0.94);
-    }
-
-    50% {
-        opacity: 0.74;
-        transform: scale(1.06);
-    }
-}
-
-
-/* Particle orbit inside the glass field */
-@keyframes liquid-core-particle-orbit {
-    from {
-        transform:
-            rotate(var(--particle-angle)) translateX(var(--particle-radius));
-    }
-
-    to {
-        transform:
-            rotate(calc(var(--particle-angle) + 360deg)) translateX(var(--particle-radius));
-    }
-}
-
-
-/* JARVIS text breathing */
-@keyframes liquid-core-label-breathe {
-
-    0%,
-    100% {
-        opacity: 0.7;
-    }
-
-    50% {
-        opacity: 1;
-    }
-}
-
-
-/* Small energetic pulse while urgent */
-@keyframes liquid-core-urgent-pulse {
-    from {
-        transform:
-            scale(1);
-    }
-
-    to {
-        transform:
-            scale(1.03);
-    }
-}
-
-
-/* Respect reduced-motion settings */
 @media (prefers-reduced-motion: reduce) {
-
-    .liquid-core,
-    .liquid-core__ambient-glow,
-    .liquid-core__particle-orbit,
-    .liquid-core__label {
+    .liquid-core__wave-bar {
         animation: none;
+        transform: scaleY(0.3);
     }
 }

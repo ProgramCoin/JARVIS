@@ -17,11 +17,15 @@ from app.hardware import (
     get_cpu_percent,
     get_disk,
     get_gpu_memory,
+    get_gpu_name,
     get_gpu_percent,
     get_gpu_temperature,
     get_memory,
     get_network_rate,
 )
+
+# Real host CPU/memory/disk/network, when the native helper is running
+from app.host_agent import fetch_host_stats
 
 # Docker container health
 from app.docker_health import (
@@ -30,6 +34,8 @@ from app.docker_health import (
 )
 
 # Response-latency tracking
+from app import personal_store
+from app.events import publish
 from app.latency import llm_latency
 
 # Internet reachability
@@ -75,10 +81,31 @@ class TelemetrySnapshot(BaseModel):
     networkUploadBytesPerSec: float
     networkDownloadBytesPerSec: float
 
+    # Discrete GPU ("GPU 1"), read directly via NVML
     gpuPercent: float | None
     gpuTemperatureCelsius: float | None
     gpuMemoryUsedBytes: int | None
     gpuMemoryTotalBytes: int | None
+
+    # Integrated GPU ("GPU 0", e.g. Intel UHD Graphics), read via the
+    # native host helper's Windows performance-counter query — NVML
+    # can't see it, so this is None whenever that helper isn't running
+    gpu0Percent: float | None
+    gpu0MemoryUsedBytes: int | None
+    gpu0MemoryTotalBytes: int | None
+
+    # Component names — shown only in the telemetry dashboard's
+    # Performance tab. Host-sourced ones (everything but gpuName) are
+    # None whenever the native helper isn't running.
+    cpuName: str | None
+    memoryType: str | None
+    memorySpeedMts: int | None
+    diskName: str | None
+    diskMediaType: str | None
+    diskBusType: str | None
+    networkAdapterName: str | None
+    gpu0Name: str | None
+    gpuName: str | None
 
     internetAvailable: bool | None
     internetLatencyMs: float | None
@@ -111,9 +138,26 @@ _last_internet_result: tuple[bool, float | None] = (
 async def refresh_snapshot() -> TelemetrySnapshot:
     global _latest_snapshot, _refresh_count, _last_internet_result
 
-    memory_percent, memory_used, memory_total = get_memory()
-    disk_percent, disk_used, disk_total = get_disk()
-    upload_rate, download_rate = get_network_rate()
+    # Prefer the real host machine's own numbers when the native helper
+    # is reachable; otherwise fall back to this container's own
+    # (WSL2-virtualized) view so the dashboard never goes blank
+    host_stats = await fetch_host_stats()
+
+    if host_stats is not None:
+        cpu_percent = host_stats.cpuPercent
+        memory_percent = host_stats.memoryPercent
+        memory_used = host_stats.memoryUsedBytes
+        memory_total = host_stats.memoryTotalBytes
+        disk_percent = host_stats.diskPercent
+        disk_used = host_stats.diskUsedBytes
+        disk_total = host_stats.diskTotalBytes
+        upload_rate = host_stats.networkUploadBytesPerSec
+        download_rate = host_stats.networkDownloadBytesPerSec
+    else:
+        cpu_percent = get_cpu_percent()
+        memory_percent, memory_used, memory_total = get_memory()
+        disk_percent, disk_used, disk_total = get_disk()
+        upload_rate, download_rate = get_network_rate()
 
     gpu_memory = get_gpu_memory()
 
@@ -130,7 +174,7 @@ async def refresh_snapshot() -> TelemetrySnapshot:
         updatedAt=datetime.now(
             timezone.utc,
         ),
-        cpuPercent=get_cpu_percent(),
+        cpuPercent=cpu_percent,
         memoryPercent=memory_percent,
         memoryUsedBytes=memory_used,
         memoryTotalBytes=memory_total,
@@ -151,6 +195,30 @@ async def refresh_snapshot() -> TelemetrySnapshot:
             if gpu_memory
             else None
         ),
+        gpu0Percent=(
+            host_stats.gpu0Percent if host_stats else None
+        ),
+        gpu0MemoryUsedBytes=(
+            host_stats.gpu0MemoryUsedBytes if host_stats else None
+        ),
+        gpu0MemoryTotalBytes=(
+            host_stats.gpu0MemoryTotalBytes if host_stats else None
+        ),
+        cpuName=host_stats.cpuName if host_stats else None,
+        memoryType=host_stats.memoryType if host_stats else None,
+        memorySpeedMts=(
+            host_stats.memorySpeedMts if host_stats else None
+        ),
+        diskName=host_stats.diskName if host_stats else None,
+        diskMediaType=(
+            host_stats.diskMediaType if host_stats else None
+        ),
+        diskBusType=host_stats.diskBusType if host_stats else None,
+        networkAdapterName=(
+            host_stats.networkAdapterName if host_stats else None
+        ),
+        gpu0Name=host_stats.gpu0Name if host_stats else None,
+        gpuName=get_gpu_name(),
         internetAvailable=internet_available,
         internetLatencyMs=internet_latency_ms,
         containers=containers,
@@ -166,6 +234,27 @@ async def refresh_snapshot() -> TelemetrySnapshot:
     )
 
     _latest_snapshot = snapshot
+
+    # Push to connected Cortex clients (see app/events.py) instead of
+    # having them poll for it
+    publish("telemetry", snapshot.model_dump(mode="json"))
+
+    # Keep a per-minute history for the telemetry page's charts
+    try:
+        await asyncio.to_thread(
+            personal_store.add_telemetry_sample,
+            {
+                "cpu": snapshot.cpuPercent,
+                "mem": snapshot.memoryPercent,
+                "gpu": snapshot.gpuPercent,
+                "gpu0": snapshot.gpu0Percent,
+                "gpu_temp": snapshot.gpuTemperatureCelsius,
+                "net_up": snapshot.networkUploadBytesPerSec,
+                "net_down": snapshot.networkDownloadBytesPerSec,
+            },
+        )
+    except Exception:
+        logger.exception("Failed to store telemetry history sample.")
 
     return snapshot
 
@@ -251,7 +340,7 @@ def format_status_summary(
     ]
 
     if snapshot.gpuPercent is not None:
-        gpu_line = f"GPU {snapshot.gpuPercent:.0f}%"
+        gpu_line = f"GPU 1 {snapshot.gpuPercent:.0f}%"
 
         if snapshot.gpuTemperatureCelsius is not None:
             gpu_line += f", {snapshot.gpuTemperatureCelsius:.0f}C"
@@ -267,6 +356,19 @@ def format_status_summary(
 
         lines.append(
             gpu_line + ".",
+        )
+
+    if snapshot.gpu0Percent is not None:
+        gpu0_line = f"GPU 0 {snapshot.gpu0Percent:.0f}%"
+
+        if snapshot.gpu0MemoryUsedBytes is not None:
+            gpu0_line += (
+                f", using {format_bytes(snapshot.gpu0MemoryUsedBytes)} "
+                f"shared memory"
+            )
+
+        lines.append(
+            gpu0_line + ".",
         )
 
     for container in snapshot.containers:

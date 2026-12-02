@@ -1,0 +1,84 @@
+/* Live voice captions (VoiceCaptions.tsx), centred near the bottom of
+   Mission Control's overlay layer — under the core */
+.voice-captions {
+    position: absolute;
+    z-index: 60;
+    left: 50%;
+    bottom: clamp(18px, 5vh, 48px);
+
+    width: min(640px, calc(100% - 2 * var(--space-5)));
+
+    text-align: center;
+
+    opacity: 0;
+    transform: translate(-50%, 8px);
+
+    transition:
+        opacity 400ms ease,
+        transform 400ms var(--ease-smooth);
+
+    pointer-events: none;
+}
+
+.voice-captions--visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.voice-captions__line {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    margin: 0;
+    padding: 10px 18px;
+
+    border: 1px solid rgba(53, 231, 255, 0.18);
+    border-radius: var(--radius-medium);
+    background: rgba(2, 10, 18, 0.7);
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.35);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    animation: voice-caption-in 260ms var(--ease-smooth);
+}
+
+.voice-captions__speaker {
+    font-family: var(--font-display);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+.voice-captions__line--user .voice-captions__speaker {
+    color: var(--color-blue);
+}
+
+.voice-captions__line--jarvis .voice-captions__speaker {
+    color: var(--color-cyan-bright);
+}
+
+.voice-captions__text {
+    color: var(--color-text);
+
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+
+@keyframes voice-caption-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .voice-captions,
+    .voice-captions__line {
+        animation: none;
+        transition: none;
+    }
+}

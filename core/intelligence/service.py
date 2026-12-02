@@ -15,5 +15,15 @@ class MapsService:
 
         return await self.provider.geocode(cleaned_query)
 
+    async def reverse(
+        self, latitude: float, longitude: float
+    ) -> LocationResult | None:
+        return await self.provider.reverse_geocode(latitude, longitude)
+
+    async def reverse_region(
+        self, latitude: float, longitude: float
+    ) -> LocationResult | None:
+        return await self.provider.reverse_geocode_region(latitude, longitude)
+
 
 maps_service = MapsService()

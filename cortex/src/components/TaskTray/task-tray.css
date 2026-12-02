@@ -1,0 +1,202 @@
+/* Background-task tray in the status bar (TaskTray.tsx) */
+.task-tray {
+    position: relative;
+}
+
+.task-tray__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    height: 30px;
+    padding: 0 12px;
+
+    border: var(--border-thin);
+    border-radius: 999px;
+    background: var(--color-panel);
+    color: var(--color-cyan-bright);
+
+    font-family: var(--font-monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+
+    cursor: pointer;
+}
+
+.task-tray__pill--attention {
+    border-color: var(--color-warning);
+    color: var(--color-warning);
+    animation: task-tray-attention 1.6s ease-in-out infinite;
+}
+
+.task-tray__spinner {
+    width: 10px;
+    height: 10px;
+
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+
+    animation: task-tray-spin 0.9s linear infinite;
+}
+
+.task-tray__panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 140;
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    width: 300px;
+    padding: 6px;
+
+    border: var(--border-strong);
+    border-radius: var(--radius-small);
+    background: rgba(2, 12, 20, 0.96);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), var(--glow-small);
+
+    backdrop-filter: blur(12px);
+    animation: task-tray-in 200ms var(--ease-smooth);
+}
+
+.task-tray__item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    padding: 8px 10px;
+
+    border: none;
+    border-radius: var(--radius-small);
+    background: transparent;
+    color: var(--color-text);
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.task-tray__item:hover,
+.task-tray__item:focus-visible {
+    background: rgba(53, 231, 255, 0.08);
+}
+
+.task-tray__label {
+    color: var(--color-cyan-bright);
+    font-family: var(--font-display);
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.task-tray__title {
+    overflow: hidden;
+
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.task-tray__bar {
+    position: relative;
+
+    height: 3px;
+    margin-top: 2px;
+
+    overflow: hidden;
+    background: rgba(53, 231, 255, 0.12);
+}
+
+.task-tray__bar span {
+    position: absolute;
+    inset: 0 auto 0 0;
+
+    background: var(--color-cyan);
+    box-shadow: var(--glow-small);
+
+    transition: width 600ms var(--ease-smooth);
+}
+
+.task-tray__bar--indeterminate span {
+    width: 35%;
+    animation: task-tray-sweep 1.4s ease-in-out infinite;
+}
+
+@keyframes task-tray-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes task-tray-sweep {
+    from { left: -35%; }
+    to { left: 100%; }
+}
+
+@keyframes task-tray-in {
+    from { opacity: 0; transform: translateY(-4px); }
+}
+
+@keyframes task-tray-attention {
+    50% { box-shadow: 0 0 12px rgba(255, 214, 107, 0.5); }
+}
+
+/* Wake-word toggle: lit while listening for "Jarvis" */
+.status-bar__wake[aria-pressed="false"] {
+    opacity: 0.5;
+}
+
+.status-bar__wake--listening {
+    color: var(--color-cyan-bright);
+    border-color: var(--color-border-strong);
+    box-shadow: 0 0 10px rgba(53, 231, 255, 0.25);
+}
+
+/* Shown while a feature's code loads on first open (Home.tsx) */
+.feature-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+
+    width: 100%;
+    height: 100%;
+
+    color: var(--color-text-muted);
+    font-family: var(--font-monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.feature-loading__bar {
+    position: relative;
+
+    width: 160px;
+    height: 2px;
+
+    overflow: hidden;
+    background: rgba(53, 231, 255, 0.15);
+}
+
+.feature-loading__bar::after {
+    position: absolute;
+    inset: 0 auto 0 0;
+
+    width: 40%;
+
+    background: var(--color-cyan);
+    content: "";
+
+    animation: task-tray-sweep 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .task-tray__spinner,
+    .task-tray__pill--attention,
+    .task-tray__bar--indeterminate span,
+    .feature-loading__bar::after {
+        animation: none;
+    }
+}

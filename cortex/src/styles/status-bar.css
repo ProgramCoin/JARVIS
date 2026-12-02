@@ -1,159 +1,553 @@
-/* Main top status bar — overlays the content instead of reserving its
-   own layout row, so Mission Control centers on the true viewport
-   center and never shifts position relative to the idle screen */
+/* Main top status bar — a real row of jarvis-shell's grid (row 1), not
+   an overlay. A 3-column grid (not flex space-between) so the wordmark
+   sits at the bar's true geometric center regardless of how wide the
+   left/right zones are, while those zones themselves are pinned flush
+   to the bar's outer edges. */
 .status-bar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    position: relative;
     z-index: 40;
 
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: flex-end;
+    gap: var(--space-5);
 
     min-height: var(--status-bar-height);
     padding: 0 var(--space-6);
 
-    border-bottom:
-        none;
+    background: var(--atmosphere-panel-bg);
+    backdrop-filter: blur(var(--atmosphere-panel-blur));
+    -webkit-backdrop-filter: blur(var(--atmosphere-panel-blur));
 
-    background:
-        transparent;
-
-    backdrop-filter:
-        none;
-
-    -webkit-backdrop-filter:
-        none;
-
-    pointer-events: none;
-}
-
-
-/* Status metric container — restores interactivity the bar itself
-   opts out of, since it now overlays the content above it. Also the
-   click target for opening/closing the system telemetry dashboard, so
-   only this row (not the whole overlaying bar) is interactive. */
-.status-bar__metrics {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-
-    padding: 8px 14px 8px var(--space-4);
-    border: 1px solid transparent;
-    border-radius: var(--radius-medium);
-
-    background: transparent;
-
-    font: inherit;
-    color: inherit;
-    text-align: left;
-
-    cursor: pointer;
-    pointer-events: auto;
+    border-bottom: var(--border-thin);
+    box-shadow: var(--atmosphere-panel-edge-glow);
 
     transition:
-        border-color var(--duration-fast) var(--ease-standard),
-        background var(--duration-fast) var(--ease-standard),
-        box-shadow var(--duration-fast) var(--ease-standard);
+        background 0.5s ease,
+        box-shadow 0.5s ease;
 }
 
 
-.status-bar__metrics:hover,
-.status-bar__metrics:focus-visible {
-    border-color: var(--color-border);
+/* Theme while Ultron is the active feature — matches Ultron's own
+   page palette (ultron.css) so the bar reads as part of the same
+   page rather than a floating strip. Values are duplicated rather
+   than pulled in via var(--ultron-*) tokens: ultron.css is only
+   imported once UltronMode first mounts, and depending on another
+   feature's load order here would be fragile. */
+.status-bar[data-ultron-active="true"] {
+    background: #4a4a47;
+    border-bottom-color: rgba(16, 22, 29, 0.14);
+    box-shadow: 0 2px 10px rgba(16, 22, 29, 0.1);
+}
 
-    background: rgba(7, 31, 48, 0.44);
+.status-bar[data-ultron-active="true"] .status-bar__connection-caption,
+.status-bar[data-ultron-active="true"] .status-bar__clock-date {
+    color: #ff8c09;
+}
 
-    box-shadow: var(--glow-small);
+.status-bar[data-ultron-active="true"] .status-bar__connection-label--online {
+    color: #ff8c09;
+}
+
+.status-bar[data-ultron-active="true"] .status-bar__connection-dot--online {
+    background: #ff8c09;
+    box-shadow: 0 0 6px rgba(255, 140, 9, 0.5);
+}
+
+.status-bar[data-ultron-active="true"] .status-bar__clock-time {
+    color: #ff8c09;
+}
+
+.status-bar[data-ultron-active="true"] .status-bar__clock {
+    border-left-color: rgba(16, 22, 29, 0.18);
+}
+
+.status-bar[data-ultron-active="true"] .status-bar__edge-icon span {
+    background: rgba(255, 140, 9, 0.5);
 }
 
 
-.status-bar__metrics:focus-visible {
-    outline: none;
-}
-
-
-/* System telemetry dashboard is currently open */
-.status-bar__metrics--open {
-    border-color: var(--color-border-strong);
-
-    background: rgba(7, 31, 48, 0.6);
-
-    box-shadow: var(--glow-medium);
-}
-
-
-/* One individual status metric */
-.status-metric {
+/* Left/right zones — each fills its 1fr column but pins its own
+   content to the bar's outer edge rather than centering within it */
+.status-bar__zone {
     display: flex;
+    align-items: center;
+    gap: var(--space-4);
+
+    min-width: 0;
+}
+
+.status-bar__zone--left {
+    justify-content: flex-start;
+}
+
+.status-bar__zone--right {
+    justify-content: flex-end;
+}
+
+
+/* Small decorative glyphs at the bar's outer edges — a stack of 3
+   vertical bars on the left, 3 horizontal dots on the right */
+.status-bar__edge-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 3px;
+}
+
+.status-bar__edge-icon span {
+    width: 3px;
+    height: 12px;
+
+    background: rgba(var(--atmosphere-primary-rgb), 0.4);
+}
+
+.status-bar__edge-icon span:nth-child(2) {
+    height: 18px;
+}
+
+.status-bar__edge-icon--dots {
     flex-direction: column;
     gap: 3px;
 }
 
+.status-bar__edge-icon--dots span {
+    width: 3px;
+    height: 3px;
 
-/* Status metric name */
-.status-metric__label {
+    border-radius: 50%;
+}
+
+
+/* Left zone — connection status */
+.status-bar__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    min-width: 0;
+}
+
+.status-bar__connection {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.status-bar__connection-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+
+    border-radius: 50%;
+
+    background: var(--color-text-muted);
+}
+
+.status-bar__connection-dot--online {
+    background: var(--color-cyan-bright);
+    box-shadow: 0 0 8px var(--color-cyan-bright);
+}
+
+.status-bar__connection-dot--offline {
+    background: var(--color-danger);
+    box-shadow: 0 0 8px var(--color-danger);
+}
+
+.status-bar__connection-dot--checking {
+    background: var(--color-warning);
+    box-shadow: 0 0 8px var(--color-warning);
+}
+
+.status-bar__connection-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.status-bar__connection-label {
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.1rem;
+    text-transform: uppercase;
+}
+
+.status-bar__connection-label--online {
+    color: var(--color-cyan-bright);
+}
+
+.status-bar__connection-label--offline {
+    color: var(--color-danger);
+}
+
+.status-bar__connection-label--checking {
+    color: var(--color-warning);
+}
+
+.status-bar__connection-caption {
     color: var(--color-text-muted);
 
-    font-size: 0.62rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.14rem;
+    text-transform: uppercase;
+}
+
+
+/* Center zone — hovering (or Tab-focusing into) the zone centers
+   Ultron at full strength while Jarvis slides left and fades instead.
+   Plain :hover/:focus-within on the zone itself, which is the one
+   thing about this design that's never glitched across several
+   attempts: the zone never moves, so there's nothing for the trigger
+   to lose track of. Earlier, fancier versions keyed state off hovering
+   Ultron's own (moving) box instead, or off raw cursor position with a
+   threshold Ultron's own settled spot could itself fall on the wrong
+   side of — both eventually glitched. A single hover state on a
+   stationary element sidesteps that whole class of bug. */
+.status-bar__center-carousel {
+    position: relative;
+
+    width: clamp(240px, 30vw, 440px);
+    height: 100%;
+}
+
+.center-tab {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    text-align: center;
+    white-space: nowrap;
+
+    pointer-events: none;
+
+    transition:
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.5s ease;
+}
+
+.center-tab__title {
+    display: block;
+
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    font-weight: 700;
+    letter-spacing: 0.3rem;
+}
+
+/* Positioned absolutely (not stacked in normal flow under the title)
+   so a tagline's height never changes what .center-tab is centered
+   against — without this, an invisible (opacity:0) tagline still
+   occupies its layout space in a flex column, which would push a
+   tab's title out of alignment with the other's. */
+.center-tab__tagline {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 4px;
+
+    color: var(--color-text-muted);
+
+    font-size: 0.6rem;
     letter-spacing: 0.16rem;
     text-transform: uppercase;
+
+    transition: opacity 0.35s ease;
+}
+
+.center-tab--jarvis {
+    z-index: 1;
+
+    /* A real <button> (like Ultron) so it can return to Mission
+       Control once Ultron is open — reset to look like plain text */
+    appearance: none;
+    border: none;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    padding: 0;
+
+    transform: translate(-50%, -50%) translateX(0);
+    opacity: 1;
+
+    /* Inert at rest — never intercept pointer events, so it can't
+       block the zone's own hover state or Ultron's click target. It's
+       made clickable only under [data-ultron-active] (see below). */
+    pointer-events: none;
+}
+
+.center-tab--jarvis .center-tab__title {
+    color: var(--color-cyan-bright);
+    text-shadow: var(--glow-medium);
+}
+
+/* Ultron is a real, always-present button — invisible and inert at
+   rest rather than unmounted, so it's reachable by keyboard Tab even
+   before the mouse ever finds it */
+.center-tab--ultron {
+    z-index: 2;
+
+    border: none;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    padding: 0;
+    cursor: pointer;
+
+    /* Rests off to the right, invisible — this is also where it
+       slides in from as it fades in on hover, rather than growing
+       straight out from behind Jarvis */
+    transform: translate(-50%, -50%) translateX(175px);
+    opacity: 0;
+    pointer-events: auto;
+}
+
+.center-tab--ultron .center-tab__title {
+    color: var(--color-ultron);
+    text-shadow: var(--glow-ultron);
+}
+
+.status-bar[data-ultron-active="true"] .center-tab--ultron .center-tab__title {
+    color: #ff8c09;
+    text-shadow: 0 0 8px rgba(255, 140, 9, 0.22);
+}
+
+/* .center-tab__tagline's base color is --color-text-muted, a tone
+   tuned for the bar's normal dark-cyan background — Ultron's bar is
+   a different dark tone now, so this keeps the tagline matching the
+   rest of the Ultron-active text instead. */
+.status-bar[data-ultron-active="true"] .center-tab--ultron .center-tab__tagline {
+    color: #ff8c09;
+}
+
+/* Kept on one line, same as Jarvis's — inherits white-space:nowrap
+   from the shared .center-tab__tagline rule, just hidden until
+   Ultron is actually centered */
+.center-tab--ultron .center-tab__tagline {
+    opacity: 0;
+}
+
+/* Focus is keyboard-only here — :has(:focus-visible), not
+   :focus-within — otherwise the sticky :focus a mouse click leaves on
+   the ULTRON tab would trip the reverse state the moment Ultron opens,
+   showing JARVIS at rest on the Ultron page. */
+
+/* --- forward: reveal Ultron ---------------------------------------
+   Hovering (or keyboard-focusing) the zone in Jarvis mode centers
+   Ultron at full strength and fades its tagline in while Jarvis
+   slides left and fades out. [data-ultron-active="true"] *without* a
+   hover / keyboard focus keeps that same centered look once Ultron is
+   the open feature, so it doesn't snap back to Jarvis mid-session. */
+.status-bar__center-carousel:not([data-ultron-active="true"]):hover .center-tab--ultron,
+.status-bar__center-carousel:not([data-ultron-active="true"]):has(:focus-visible) .center-tab--ultron,
+.status-bar__center-carousel[data-ultron-active="true"]:not(:hover):not(:has(:focus-visible)) .center-tab--ultron {
+    transform: translate(-50%, -50%) translateX(0);
+    opacity: 1;
+}
+
+.status-bar__center-carousel:not([data-ultron-active="true"]):hover .center-tab--ultron .center-tab__tagline,
+.status-bar__center-carousel:not([data-ultron-active="true"]):has(:focus-visible) .center-tab--ultron .center-tab__tagline,
+.status-bar__center-carousel[data-ultron-active="true"]:not(:hover):not(:has(:focus-visible)) .center-tab--ultron .center-tab__tagline {
+    opacity: 1;
+}
+
+.status-bar__center-carousel:not([data-ultron-active="true"]):hover .center-tab--jarvis,
+.status-bar__center-carousel:not([data-ultron-active="true"]):has(:focus-visible) .center-tab--jarvis,
+.status-bar__center-carousel[data-ultron-active="true"]:not(:hover):not(:has(:focus-visible)) .center-tab--jarvis {
+    transform: translate(-50%, -50%) translateX(-190px);
+    opacity: 0;
+}
+
+.status-bar__center-carousel:not([data-ultron-active="true"]):hover .center-tab--jarvis .center-tab__tagline,
+.status-bar__center-carousel:not([data-ultron-active="true"]):has(:focus-visible) .center-tab--jarvis .center-tab__tagline,
+.status-bar__center-carousel[data-ultron-active="true"]:not(:hover):not(:has(:focus-visible)) .center-tab--jarvis .center-tab__tagline {
+    opacity: 0;
 }
 
 
-/* Status metric value */
-.status-metric__value {
-    color: var(--color-text);
+/* --- reverse: reveal Jarvis -------------------------------------
+   Once Ultron is the open feature, hovering (or keyboard-focusing)
+   the zone plays the same carousel move the other way — Jarvis eases
+   back to center, Ultron slides out to the right. Clicking the Jarvis
+   tab then returns to Mission Control (StatusBar.tsx wires its onClick
+   to onReturnToJarvis while [data-ultron-active]). */
+.status-bar__center-carousel[data-ultron-active="true"]:hover .center-tab--jarvis,
+.status-bar__center-carousel[data-ultron-active="true"]:has(:focus-visible) .center-tab--jarvis {
+    transform: translate(-50%, -50%) translateX(0);
+    opacity: 1;
+}
 
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08rem;
-    text-transform: uppercase;
+.status-bar__center-carousel[data-ultron-active="true"]:hover .center-tab--ultron,
+.status-bar__center-carousel[data-ultron-active="true"]:has(:focus-visible) .center-tab--ultron {
+    transform: translate(-50%, -50%) translateX(175px);
+    opacity: 0;
+}
+
+/* --- hover intent delay -------------------------------------------
+   A mouse has to rest on the zone for 0.5s before either carousel move
+   (forward or reverse) starts, so sweeping the cursor across the top
+   bar doesn't flip the tabs. transition-delay applies to the state
+   being entered, so it's set only while :hover holds — leaving the
+   zone uses the base rule's 0s delay and snaps back right away.
+   Keyboard focus is excluded so Tab still reveals Ultron instantly. */
+.status-bar__center-carousel:hover:not(:has(:focus-visible)) .center-tab,
+.status-bar__center-carousel:hover:not(:has(:focus-visible)) .center-tab__tagline {
+    transition-delay: 0.5s;
+}
+
+/* Jarvis is only a live click target while Ultron is open */
+.status-bar__center-carousel[data-ultron-active="true"] .center-tab--jarvis {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.center-tab--ultron:focus-visible {
+    outline: 2px solid var(--color-ultron);
+    outline-offset: 6px;
+}
+
+.status-bar[data-ultron-active="true"] .center-tab--ultron:focus-visible {
+    outline-color: #ff8c09;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .center-tab {
+        transition-duration: 0.05s;
+    }
 }
 
 
-/* Core connection is being checked */
-.status-metric__value--checking {
-    color: var(--color-warning);
+/* Right zone — push-to-talk voice control (hooks/useVoiceControl.ts).
+   Idle matches the bar's own dim cyan icon language; listening/
+   thinking/speaking each get a distinct pulse so the state reads at a
+   glance without needing to read the tooltip. */
+.status-bar__voice {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
 
-    text-shadow:
-        0 0 8px rgba(255, 214, 107, 0.55);
+    width: 34px;
+    height: 34px;
+
+    border: var(--border-thin);
+    border-radius: 50%;
+
+    background: var(--color-panel);
+    color: var(--color-text-secondary);
+
+    cursor: pointer;
+    transition:
+        color var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard);
 }
 
+/* Interface-sound toggle — same chrome as the mic button, dimmed when
+   muted */
+.status-bar__sound[aria-pressed="true"] {
+    opacity: 0.5;
+}
 
-/* Core is online */
-.status-metric__value--online {
+.status-bar__voice:hover {
+    color: var(--color-cyan-bright);
+    border-color: var(--color-border-strong);
+}
+
+.status-bar__voice--listening {
+    color: var(--color-cyan-bright);
+    border-color: var(--color-cyan);
+    box-shadow: var(--glow-medium);
+    animation: status-bar-voice-pulse 1.4s ease-in-out infinite;
+}
+
+.status-bar__voice--thinking {
+    color: var(--color-blue);
+    border-color: var(--color-blue);
+    animation: status-bar-voice-pulse 0.9s ease-in-out infinite;
+}
+
+.status-bar__voice--speaking {
     color: var(--color-success);
+    border-color: var(--color-success);
+    animation: status-bar-voice-pulse 0.6s ease-in-out infinite;
+}
 
-    text-shadow: var(--glow-success);
+.status-bar__voice--error {
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+}
+
+@keyframes status-bar-voice-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.55;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .status-bar__voice {
+        animation: none !important;
+    }
 }
 
 
-/* Core is offline */
-.status-metric__value--offline {
-    color: var(--color-danger);
+/* Right zone — clock */
+.status-bar__metrics {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+}
 
-    text-shadow: var(--glow-danger);
+.status-bar__clock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+
+    padding-left: var(--space-4);
+    border-left: var(--border-thin);
+}
+
+.status-bar__clock-time {
+    color: var(--color-cyan-bright);
+
+    font-family: var(--font-monospace);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.status-bar__clock-date {
+    color: var(--color-text-muted);
+
+    font-size: 0.6rem;
+    letter-spacing: 0.12rem;
 }
 
 
 /* Smaller status bar layout */
 @media (max-width: 760px) {
     .status-bar {
-        align-items: flex-start;
-        gap: var(--space-4);
-
-        padding:
-            var(--space-4) var(--space-4);
-    }
-
-    .status-bar__metrics {
         gap: var(--space-3);
+        padding: 0 var(--space-4);
     }
 
-    .status-metric:nth-child(-n + 2) {
+    .status-bar__center-carousel {
+        width: clamp(150px, 40vw, 220px);
+    }
+
+    .center-tab__tagline,
+    .status-bar__connection-caption {
+        display: none;
+    }
+
+    .status-bar__edge-icon {
+        display: none;
+    }
+
+    .status-bar__clock-date {
         display: none;
     }
 }

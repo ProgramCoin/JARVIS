@@ -1,0 +1,229 @@
+/* Chat panel — a lightweight text fallback tucked under Network
+   Status, revealed only when the Chat nav button is pressed. The
+   right column caps its own height above the fixed Stand By/Open Map
+   controls (layout.css), so this panel — and everything below the
+   header down to the composer — needs to be able to shrink to fit
+   whatever room is left, with only the message log actually
+   scrolling. The composer stays pinned and visible no matter how
+   little vertical space remains. */
+.dashboard-panel.chat-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.chat-panel .hud-panel__header {
+    padding: var(--space-3) var(--space-4);
+}
+
+.chat-panel .dashboard-panel__body {
+    flex: 1 1 auto;
+    min-height: 0;
+
+    padding: 0;
+}
+
+
+/* Scrollable message log — the one part of the panel allowed to shrink */
+.chat-panel__messages {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    min-height: 40px;
+    overflow-y: auto;
+
+    padding: var(--space-3) var(--space-4);
+
+    scrollbar-color: var(--color-border-strong) transparent;
+    scrollbar-width: thin;
+}
+
+.chat-panel__messages .hud-panel__empty {
+    margin: auto;
+    padding: 0;
+
+    font-size: 0.72rem;
+    line-height: 1.4;
+}
+
+
+/* One message bubble */
+.chat-panel__message {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.chat-panel__message-role {
+    color: var(--color-text-muted);
+
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.1rem;
+    text-transform: uppercase;
+}
+
+.chat-panel__message--user .chat-panel__message-role {
+    color: var(--color-blue);
+}
+
+.chat-panel__message--jarvis .chat-panel__message-role {
+    color: var(--color-cyan-bright);
+}
+
+.chat-panel__message-content {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+
+    font-size: 0.8rem;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+
+/* Streaming response cursor */
+.chat-panel__cursor {
+    display: inline-block;
+
+    width: 0.4rem;
+    height: 0.9em;
+
+    margin-left: 2px;
+
+    vertical-align: text-bottom;
+
+    background: var(--color-cyan);
+    box-shadow: var(--glow-small);
+
+    animation: chat-panel-cursor-blink 0.8s infinite;
+}
+
+
+/* "Thinking…" / "Executing…" status line */
+.chat-panel__status {
+    margin: 0;
+
+    color: var(--color-text-muted);
+
+    font-size: 0.7rem;
+    font-style: italic;
+    letter-spacing: 0.04em;
+}
+
+
+/* Composer — pinned below the scrollable log, never shrinks */
+.chat-panel__composer {
+    display: flex;
+    flex: 0 0 auto;
+    gap: var(--space-2);
+
+    padding: var(--space-2) var(--space-4);
+    border-top: var(--border-thin);
+
+    background: rgba(4, 20, 33, 0.38);
+}
+
+.chat-panel__input {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-thin);
+    border-radius: var(--radius-small);
+
+    background: rgba(0, 4, 8, 0.6);
+
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 0.78rem;
+
+    transition:
+        border-color var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.chat-panel__input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.chat-panel__input:focus {
+    outline: none;
+
+    border-color: var(--color-border-strong);
+    box-shadow: var(--glow-small);
+}
+
+.chat-panel__input:disabled {
+    opacity: 0.6;
+}
+
+.chat-panel__send {
+    flex: 0 0 auto;
+
+    padding: var(--space-2) var(--space-4);
+    border: var(--border-thin);
+    border-radius: var(--radius-small);
+
+    background: rgba(0, 4, 8, 0.95);
+
+    color: var(--color-cyan-bright);
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1rem;
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    transition:
+        background var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.chat-panel__send:hover:not(:disabled) {
+    background: rgba(6, 26, 30, 0.6);
+    box-shadow: inset 0 0 20px rgba(53, 231, 255, 0.12);
+}
+
+.chat-panel__send:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+
+@keyframes chat-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes chat-panel-cursor-blink {
+    0%, 45% {
+        opacity: 1;
+    }
+
+    46%, 100% {
+        opacity: 0;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-panel {
+        animation: none;
+    }
+
+    .chat-panel__cursor {
+        animation: none;
+    }
+}

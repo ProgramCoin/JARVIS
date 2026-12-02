@@ -28,3 +28,9 @@ logs/
 # ---------- OS ----------
 .DS_Store
 Thumbs.db
+# Commercial music for local playback only
+cortex/public/audio/
+
+# Nested repositories, not part of JARVIS
+cortex/InstantMesh/
+cortex/commit/

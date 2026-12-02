@@ -1,0 +1,143 @@
+/* Persistent tactical mini map — fills its Network Status panel slot,
+   locked until hovered */
+.mini-map {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: var(--radius-medium);
+    overflow: hidden;
+    isolation: isolate;
+
+    cursor: default;
+
+    background: rgba(1, 8, 14, 0.92);
+
+    box-shadow:
+        0 0 24px rgba(0, 0, 0, 0.5),
+        inset 0 0 30px rgba(53, 231, 255, 0.08);
+
+    transition:
+        box-shadow 260ms ease,
+        transform 260ms ease;
+}
+
+
+/* Unlocked for panning */
+.mini-map--active {
+    cursor: grab;
+
+    box-shadow:
+        0 0 32px rgba(53, 231, 255, 0.22),
+        inset 0 0 34px rgba(53, 231, 255, 0.14);
+
+    transform:
+        scale(1.015);
+}
+
+
+.mini-map--active:active {
+    cursor: grabbing;
+}
+
+
+/* MapLibre canvas fill */
+.mini-map__canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+
+    width: 100%;
+    height: 100%;
+}
+
+
+.mini-map__canvas .maplibregl-map,
+.mini-map__canvas .maplibregl-canvas-container,
+.mini-map__canvas .maplibregl-canvas {
+    width: 100%;
+    height: 100%;
+
+    background: transparent;
+}
+
+
+.mini-map__canvas .maplibregl-canvas {
+    display: block;
+    outline: none;
+    cursor: inherit;
+}
+
+
+/* Fine tactical scanlines matching the full map's HUD language */
+.mini-map__scanlines {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+
+    background-image:
+        repeating-linear-gradient(0deg,
+            rgba(53, 231, 255, 0.05) 0px,
+            rgba(53, 231, 255, 0.05) 1px,
+            transparent 1px,
+            transparent 3px);
+
+    mix-blend-mode: screen;
+    opacity: 0.35;
+
+    pointer-events: none;
+}
+
+
+/* Inner edge vignette — no border line, just a soft darkening toward
+   the edges */
+.mini-map__ring {
+    position: absolute;
+    inset: 5px;
+    z-index: 8;
+
+    border-radius: calc(var(--radius-medium) - 3px);
+
+    box-shadow:
+        inset 0 0 16px rgba(0, 0, 0, 0.55);
+
+    pointer-events: none;
+}
+
+
+/* Corner accent tick, matching the telemetry/intel-panel motif */
+.mini-map::after {
+    content: "";
+    position: absolute;
+    z-index: 9;
+
+    left: 0;
+    top: 0;
+
+    width: 30px;
+    height: 2px;
+
+    background: rgba(131, 247, 255, 0.85);
+    box-shadow: 0 0 9px rgba(53, 231, 255, 0.45);
+
+    pointer-events: none;
+}
+
+
+/* Hide on narrow layouts — no room to coexist with the reactor and
+   command bar below it */
+@media (max-width: 900px) {
+    .mini-map {
+        display: none;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .mini-map--active {
+        transform: none;
+    }
+}

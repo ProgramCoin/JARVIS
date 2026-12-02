@@ -18,18 +18,18 @@ except Exception:
     _gpu_handle = None
 
 
-# Prime psutil's CPU sampler so the first real reading isn't 0
-psutil.cpu_percent()
-
-
 # Track network counters between calls so throughput can be derived
 _last_network_sample: tuple[float, int, int] | None = None
 
 
-# Return current CPU utilization as a percentage
+# Return current CPU utilization as a percentage. Uses a short blocking
+# sample rather than "since the last call" mode so the reading reflects
+# a real, current window regardless of how long it's been since the
+# previous read (this path only runs once per background refresh cycle,
+# so a brief block here is cheap).
 def get_cpu_percent() -> float:
     return psutil.cpu_percent(
-        interval=None,
+        interval=0.4,
     )
 
 
@@ -144,6 +144,29 @@ def get_gpu_memory() -> tuple[int, int] | None:
             int(info.used),
             int(info.total),
         )
+
+    except Exception:
+        return None
+
+
+# Return the primary GPU's model name, if available
+def get_gpu_name() -> str | None:
+    if _gpu_handle is None:
+        return None
+
+    try:
+        name = pynvml.nvmlDeviceGetName(
+            _gpu_handle,
+        )
+
+        # Older NVML bindings return bytes rather than str
+        if isinstance(name, bytes):
+            return name.decode(
+                "utf-8",
+                errors="replace",
+            )
+
+        return name
 
     except Exception:
         return None

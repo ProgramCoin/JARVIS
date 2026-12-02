@@ -1,0 +1,100 @@
+/* Target panel extras (TargetExtras.tsx) and saved-place pins */
+.target-extras {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    margin: 0 0 10px;
+    padding: 8px 10px;
+
+    border-left: 2px solid rgba(53, 231, 255, 0.45);
+    background: rgba(53, 231, 255, 0.04);
+
+    color: var(--color-text-secondary);
+    font-size: 0.76rem;
+}
+
+.target-extras__row {
+    display: flex;
+    gap: 8px;
+}
+
+.target-extras__row strong {
+    color: var(--color-cyan-bright);
+}
+
+.target-extras__label {
+    flex: 0 0 76px;
+
+    color: var(--color-text-muted);
+    font-family: var(--font-monospace);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.target-extras__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.target-extras__actions button {
+    padding: 4px 10px;
+
+    border: var(--border-thin);
+    border-radius: var(--radius-small);
+    background: rgba(0, 4, 8, 0.9);
+    color: var(--color-cyan-bright);
+
+    font-family: var(--font-monospace);
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.target-extras__actions button:disabled {
+    opacity: 0.55;
+}
+
+.target-extras__message {
+    color: var(--color-success);
+    font-size: 0.7rem;
+}
+
+/* Saved place pin on the map */
+.saved-place-pin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+
+    pointer-events: none;
+}
+
+.saved-place-pin__dot {
+    width: 12px;
+    height: 12px;
+
+    border: 2px solid var(--color-cyan-bright);
+    border-radius: 50%;
+    background: rgba(2, 12, 20, 0.85);
+    box-shadow: var(--glow-small);
+}
+
+.saved-place-pin--home .saved-place-pin__dot {
+    border-color: var(--color-warning);
+    background: var(--color-warning);
+}
+
+.saved-place-pin__label {
+    padding: 1px 6px;
+
+    background: rgba(2, 12, 20, 0.85);
+    color: var(--color-text);
+
+    font-family: var(--font-monospace);
+    font-size: 0.6rem;
+    white-space: nowrap;
+}

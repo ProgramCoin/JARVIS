@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venv/Scripts/python.exe -c ' *)",
+      "Bash(.venv/Scripts/python.exe -m pip list)",
+      "Bash(docker compose *)",
+      "Bash(docker exec jarvis python3 -c ' *)",
+      "Bash(curl -s http://localhost:9000/health)",
+      "Bash(curl -s http://localhost:9000/ultron/profiles)"
+    ]
+  }
+}

@@ -19,6 +19,7 @@ from .newsdata import news_provider
 # Intelligence schemas
 from .schemas import (
     IntelligenceReport,
+    IntelligenceSeverity,
     LocationIntelligenceResponse,
 )
 
@@ -98,10 +99,21 @@ def build_cache_key(
     )
 
 
-# Sort recent reports while slightly prioritizing major sources
+# Rank used to order reports from most to least severe
+SEVERITY_RANK: dict[IntelligenceSeverity, int] = {
+    "critical": 0,
+    "important": 1,
+    "advisory": 2,
+    "informational": 3,
+}
+
+
+# Sort enriched reports by severity first (most severe on top), then
+# slightly prioritize major sources and more recent reports as tiebreakers
+# within the same severity level
 def report_sort_key(
     report: IntelligenceReport,
-) -> tuple[int, float]:
+) -> tuple[int, int, float]:
     published_timestamp = (
         report.publishedAt.timestamp()
         if report.publishedAt
@@ -109,6 +121,7 @@ def report_sort_key(
     )
 
     return (
+        SEVERITY_RANK[report.severity],
         source_priority(
             report.source,
         ),
@@ -196,17 +209,20 @@ class NewsIntelligenceService:
                 ),
             )
 
-        unique_reports.sort(
+        # Severity is only known once a report has been enriched, so
+        # scoring runs before the severity-based sort/truncation below
+        # rather than after it
+        enriched_reports = enrich_reports(
+            unique_reports,
+        )
+
+        enriched_reports.sort(
             key=report_sort_key,
         )
 
-        selected_reports = unique_reports[
+        enriched_reports = enriched_reports[
             :limit
         ]
-
-        enriched_reports = enrich_reports(
-            selected_reports,
-        )
 
         updated_at = datetime.now(
             timezone.utc,

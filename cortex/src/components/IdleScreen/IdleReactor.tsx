@@ -51,6 +51,7 @@ export function IdleReactor({
                         : "calm"
                 }
                 accent={IDLE_ACCENT}
+                showWave={false}
             />
         </button>
     );

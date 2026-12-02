@@ -26,6 +26,19 @@ type MissionControlProps = {
     // full-width panel content (e.g. the telemetry dashboard's
     // Containers/Recent Activity panels) instead of overlapping it
     compactReactor?: boolean;
+
+    // Moves the reactor below the feature content instead of docking it
+    // aside — for features whose content spans the full width AND needs
+    // the full height (e.g. Ultron's library/detail views), where an
+    // aside-docked reactor would still overlap the right edge
+    reactorBelow?: boolean;
+
+    // True while Ultron is the active feature. mission-control.css
+    // normally leaves .mission-control transparent so the feature
+    // surface's small inset margin blends into the dark shell behind
+    // it — Ultron's own page is silver, not dark, so that same margin
+    // would otherwise show up as a visible dark frame around it.
+    isUltronActive?: boolean;
 };
 
 
@@ -37,6 +50,8 @@ export function MissionControl({
     overlays,
     controls,
     compactReactor = false,
+    reactorBelow = false,
+    isUltronActive = false,
 }: MissionControlProps) {
     const isFeatureActive =
         mode === "feature";
@@ -53,30 +68,15 @@ export function MissionControl({
                 isFeatureActive && compactReactor
                     ? "mission-control--reactor-compact"
                     : "",
+                isFeatureActive && reactorBelow
+                    ? "mission-control--reactor-below"
+                    : "",
             ]
                 .filter(Boolean)
                 .join(" ")}
             data-mode={mode}
+            data-ultron-active={isUltronActive}
         >
-            {/* Ambient interface lighting */}
-            <div
-                className="mission-control__atmosphere"
-                aria-hidden="true"
-            >
-                <span className="mission-control__ambient-glow" />
-                <span className="mission-control__ambient-ring" />
-            </div>
-
-            {/* Holographic feature projection */}
-            <div
-                className="mission-control__projection"
-                aria-hidden="true"
-            >
-                <span className="mission-control__projection-grid" />
-                <span className="mission-control__projection-glow" />
-                <span className="mission-control__projection-scan" />
-            </div>
-
             {/* Background feature layer */}
             <div
                 className="mission-control__feature"

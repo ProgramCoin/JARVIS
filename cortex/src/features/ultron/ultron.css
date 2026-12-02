@@ -1,0 +1,1747 @@
+/* Ultron deep-research feature — reuses shared JARVIS spacing/radius/
+   timing tokens (variables.css), but defines its own silver/chrome
+   palette instead of the app-wide dark cyan theme: light throughout,
+   page and panels alike, rather than the dark-panel-on-dark-page look
+   the rest of JARVIS uses. .ultron-mode fills its own silver background
+   rather than letting the dark Mission Control shell show through, the
+   way Map/Telemetry do — that transparency is what made this page read
+   as dark blue before it had a background of its own. */
+
+:root {
+    /* Accent — a dark charcoal highlight standing out against the
+       light silver panels below */
+    --ultron-accent: #2f3438;
+    --ultron-accent-bright: #14171a;
+    --ultron-accent-muted: rgba(47, 52, 56, 0.55);
+
+    /* Panels — translucent white/silver, sitting just slightly
+       lighter/whiter than the page behind them for a subtle sense of
+       elevation rather than a stark light-vs-dark contrast */
+    --ultron-panel: rgba(255, 255, 255, 0.55);
+    --ultron-panel-strong: rgba(255, 255, 255, 0.78);
+    --ultron-panel-hover: rgba(255, 255, 255, 0.72);
+
+    /* Text inside panels — near-black on the panel */
+    --ultron-text: #1c1f22;
+    --ultron-text-secondary: #454b50;
+    --ultron-text-muted: #6d7479;
+
+    --ultron-border: 1px solid rgba(20, 23, 26, 0.16);
+    --ultron-border-strong: 1px solid rgba(20, 23, 26, 0.34);
+    --ultron-border-color-strong: rgba(20, 23, 26, 0.34);
+
+    --ultron-glow-small: 0 2px 6px rgba(20, 23, 26, 0.12);
+    --ultron-glow-medium: 0 4px 14px rgba(20, 23, 26, 0.16);
+
+    /* Darker, more saturated status colors than the app-wide
+       --color-success/warning/danger — those are pale, glowing tones
+       tuned for a dark background and lose contrast on light silver */
+    --ultron-success: #147a4c;
+    --ultron-warning: #8a5d00;
+    --ultron-danger: #b8283f;
+
+    /* The page itself, and anything sitting directly on it rather
+       than inside a panel (view headers, back/cancel buttons, the
+       detail tab strip) — matches the page's own illuminating orange
+       glow (App.css's edge-glow) rather than dark-on-light like the
+       panel tokens above (those still sit on light panels, left
+       untouched) */
+    --ultron-page-bg: #5c5c5c;
+    --ultron-page-text: #ff8c09;
+    --ultron-page-text-secondary: #ff8c09;
+    --ultron-page-text-muted: #ff8c09;
+    --ultron-page-accent: #ff8c09;
+    --ultron-page-accent-muted: rgba(28, 58, 99, 0.14);
+}
+
+
+.ultron-mode {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    padding: var(--space-5);
+
+    /* Room for the fixed Close Ultron button only — the reactor that
+       used to dock here is hidden while Ultron is open */
+    padding-bottom: 88px;
+
+    background: var(--ultron-page-bg);
+
+    /* The inherited default for anything without its own explicit
+       color — i.e. content sitting directly on this silver page
+       rather than inside a --ultron-panel-backed element, which sets
+       its own (now light) --ultron-text explicitly */
+    color: var(--ultron-page-text);
+    font-family: var(--font-interface);
+
+    overflow: hidden;
+}
+
+
+/* --- Library ------------------------------------------------------- */
+
+.ultron-library {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+
+    height: 100%;
+    min-height: 0;
+}
+
+.ultron-library__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.ultron-library__header h2 {
+    margin: 0;
+
+    color: var(--ultron-page-text);
+    text-shadow:
+        0 0 6px rgba(28, 58, 99, 0.35),
+        0 0 16px rgba(28, 58, 99, 0.22),
+        0 0 34px rgba(28, 58, 99, 0.14);
+
+    font-size: 1.5rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.ultron-library__header p {
+    margin: 4px 0 0;
+    color: var(--ultron-page-text-muted);
+    font-size: 0.85rem;
+}
+
+.ultron-library__new {
+    flex-shrink: 0;
+
+    padding: 10px 18px;
+
+    border: var(--ultron-border-strong);
+    border-radius: var(--radius-medium);
+
+    background: var(--ultron-panel);
+    color: var(--ultron-accent-bright);
+
+    font-family: var(--font-monospace);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    transition:
+        background var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-library__new:hover {
+    background: var(--ultron-panel-hover);
+    box-shadow: var(--ultron-glow-medium);
+}
+
+.ultron-library__message {
+    color: var(--ultron-page-text-muted);
+}
+
+.ultron-library__message--error {
+    color: var(--ultron-danger);
+}
+
+.ultron-library__empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+
+    color: var(--ultron-page-text-muted);
+    text-align: center;
+}
+
+.ultron-library__grid {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-4);
+
+    padding-bottom: var(--space-4);
+
+    overflow-y: auto;
+}
+
+
+/* --- Profile card ---------------------------------------------------- */
+
+.ultron-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    padding: var(--space-4);
+
+    border: var(--ultron-border);
+    border-radius: var(--radius-medium);
+
+    background: var(--ultron-panel);
+    color: inherit;
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        border-color var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard),
+        transform var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-card--ready:hover {
+    border-color: var(--ultron-border-color-strong);
+    box-shadow: var(--ultron-glow-medium);
+    transform: translateY(-2px);
+}
+
+/* Not a blanket opacity on the whole card: at reduced opacity, the
+   card's own translucent white background lets more of the page's
+   cool-toned silver gradient show through than its full-strength
+   siblings do, reading as a distinct bluish/gray card rather than a
+   muted white one. Muting just the subject/goal text (below) signals
+   "not yet ready" without that bleed-through. */
+.ultron-card[aria-disabled="true"] {
+    cursor: default;
+}
+
+.ultron-card[aria-disabled="true"] .ultron-card__subject,
+.ultron-card[aria-disabled="true"] .ultron-card__goal {
+    color: var(--ultron-text-muted);
+}
+
+.ultron-card--deleting {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.ultron-card__delete {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 22px;
+    height: 22px;
+
+    border: var(--ultron-border);
+    border-radius: 50%;
+
+    background: var(--ultron-panel-strong);
+    color: var(--ultron-text-muted);
+    font-size: 0.9rem;
+    line-height: 1;
+
+    cursor: pointer;
+
+    opacity: 0;
+
+    transition:
+        opacity var(--duration-fast) var(--ease-standard),
+        background var(--duration-fast) var(--ease-standard),
+        color var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-card:hover .ultron-card__delete,
+.ultron-card__delete:focus-visible {
+    opacity: 1;
+}
+
+.ultron-card__delete:hover {
+    background: var(--ultron-danger);
+    color: #f5f7f8;
+}
+
+.ultron-card__delete:disabled {
+    cursor: default;
+}
+
+.ultron-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ultron-card__status {
+    padding: 2px 8px;
+    border-radius: var(--radius-small);
+
+    font-family: var(--font-monospace);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.ultron-card__status--pending,
+.ultron-card__status--researching {
+    background: rgba(154, 106, 0, 0.14);
+    color: var(--ultron-warning);
+}
+
+.ultron-card__status--ready {
+    background: rgba(20, 122, 76, 0.14);
+    color: var(--ultron-success);
+}
+
+.ultron-card__status--failed {
+    background: rgba(184, 40, 63, 0.14);
+    color: var(--ultron-danger);
+}
+
+.ultron-card__depth {
+    color: var(--ultron-text-muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ultron-card__subject {
+    margin: 0;
+    color: var(--ultron-text);
+    font-size: 1.05rem;
+}
+
+.ultron-card__goal {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    margin: 0;
+
+    overflow: hidden;
+
+    color: var(--ultron-text-secondary);
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+.ultron-card__resume {
+    align-self: flex-start;
+
+    padding: 5px 12px;
+
+    border: 1px solid var(--ultron-accent);
+    border-radius: var(--radius-small);
+
+    background: var(--ultron-panel-strong);
+    color: var(--ultron-accent-bright);
+
+    font-family: var(--font-monospace);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    transition: background var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-card__resume:hover:not(:disabled) {
+    background: var(--ultron-panel-hover);
+}
+
+.ultron-card__resume:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.ultron-card__footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: var(--space-2);
+
+    color: var(--ultron-text-muted);
+    font-family: var(--font-monospace);
+    font-size: 0.72rem;
+}
+
+
+/* --- Form -------------------------------------------------------------- */
+
+.ultron-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+
+    height: 100%;
+    min-height: 0;
+
+    overflow-y: auto;
+}
+
+.ultron-form__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ultron-form__header h2 {
+    margin: 0;
+    color: var(--ultron-page-text);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.ultron-form__cancel {
+    padding: 6px 14px;
+
+    border: var(--ultron-border);
+    border-radius: var(--radius-small);
+
+    background: none;
+    color: var(--ultron-page-text-muted);
+
+    cursor: pointer;
+}
+
+.ultron-form__cancel:hover {
+    border-color: var(--ultron-border-color-strong);
+    color: var(--ultron-page-text);
+}
+
+.ultron-form__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+
+    max-width: 560px;
+}
+
+.ultron-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.ultron-form__field > span:first-child {
+    color: var(--ultron-page-text-secondary);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ultron-form__field input {
+    padding: 10px 14px;
+
+    border: var(--ultron-border);
+    border-radius: var(--radius-medium);
+
+    background: var(--ultron-panel);
+    color: var(--ultron-text);
+    font-size: 0.95rem;
+    font-family: inherit;
+}
+
+.ultron-form__field input:focus {
+    border-color: var(--ultron-accent);
+    box-shadow: var(--ultron-glow-small);
+    outline: none;
+}
+
+.ultron-form__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.ultron-form__option {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    min-width: 120px;
+    padding: 10px 14px;
+
+    border: var(--ultron-border);
+    border-radius: var(--radius-medium);
+
+    background: var(--ultron-panel);
+    color: var(--ultron-text-secondary);
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        border-color var(--duration-fast) var(--ease-standard),
+        background var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-form__option strong {
+    color: var(--ultron-text);
+    font-size: 0.88rem;
+}
+
+.ultron-form__option span {
+    color: var(--ultron-text-muted);
+    font-size: 0.72rem;
+}
+
+.ultron-form__option--compact {
+    min-width: auto;
+    padding: 8px 16px;
+}
+
+.ultron-form__option:hover {
+    border-color: var(--ultron-border-color-strong);
+}
+
+.ultron-form__option--active {
+    border-color: var(--ultron-accent);
+    background: var(--ultron-panel-hover);
+    box-shadow: var(--ultron-glow-small);
+}
+
+.ultron-form__option--active strong {
+    color: var(--ultron-accent-bright);
+}
+
+.ultron-form__hint {
+    margin: 0;
+    color: var(--ultron-page-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+.ultron-form__error {
+    color: var(--ultron-danger);
+    font-size: 0.85rem;
+}
+
+.ultron-form__submit {
+    align-self: flex-start;
+
+    padding: 12px 26px;
+
+    border: var(--ultron-border-strong);
+    border-radius: var(--radius-medium);
+
+    background: var(--ultron-panel);
+    color: var(--ultron-accent-bright);
+    font-family: var(--font-monospace);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    transition:
+        background var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-form__submit:hover:not(:disabled) {
+    background: var(--ultron-panel-hover);
+    box-shadow: var(--ultron-glow-medium);
+}
+
+.ultron-form__submit:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+
+/* --- Progress ------------------------------------------------------ */
+
+.ultron-progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+
+    height: 100%;
+    min-height: 0;
+
+    overflow-y: auto;
+}
+
+.ultron-progress__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ultron-progress__header h2 {
+    margin: 0;
+    color: var(--ultron-page-text);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.ultron-progress__actions {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.ultron-progress__back {
+    padding: 6px 14px;
+
+    border: var(--ultron-border);
+    border-radius: var(--radius-small);
+
+    background: none;
+    color: var(--ultron-page-text-muted);
+
+    cursor: pointer;
+}
+
+.ultron-progress__back:hover {
+    border-color: var(--ultron-border-color-strong);
+    color: var(--ultron-page-text);
+}
+
+.ultron-progress__stop {
+    padding: 6px 14px;
+
+    border: 1px solid rgba(184, 40, 63, 0.55);
+    border-radius: var(--radius-small);
+
+    background: rgba(184, 40, 63, 0.12);
+    color: var(--ultron-danger);
+
+    cursor: pointer;
+
+    transition:
+        background var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-progress__stop:hover:not(:disabled) {
+    background: rgba(184, 40, 63, 0.2);
+    border-color: var(--ultron-danger);
+}
+
+.ultron-progress__stop:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.ultron-progress__status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+
+    color: var(--ultron-page-text-muted);
+    font-size: 0.9rem;
+}
+
+.ultron-progress__badge {
+    padding: 3px 10px;
+    border-radius: var(--radius-small);
+
+    font-family: var(--font-monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.ultron-progress__badge--queued,
+.ultron-progress__badge--running {
+    background: var(--ultron-page-accent-muted);
+    color: var(--ultron-page-accent);
+}
+
+.ultron-progress__badge--completed {
+    background: rgba(21, 145, 91, 0.16);
+    color: #147a4c;
+}
+
+.ultron-progress__badge--failed {
+    background: rgba(200, 40, 60, 0.14);
+    color: #b8283f;
+}
+
+.ultron-progress__bar {
+    height: 8px;
+
+    border: var(--ultron-border);
+    border-radius: var(--radius-small);
+
+    background: var(--ultron-panel);
+
+    overflow: hidden;
+}
+
+.ultron-progress__bar-fill {
+    height: 100%;
+
+    background: linear-gradient(90deg, var(--ultron-accent-muted), var(--ultron-accent-bright));
+    box-shadow: var(--ultron-glow-small);
+
+    transition: width var(--duration-medium) var(--ease-standard);
+}
+
+.ultron-progress__metrics {
+    display: flex;
+    gap: var(--space-6);
+}
+
+.ultron-progress__metrics > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ultron-progress__metrics span {
+    color: var(--ultron-page-text-muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ultron-progress__metrics strong {
+    color: var(--ultron-page-text);
+    font-size: 1.2rem;
+}
+
+.ultron-progress__error {
+    color: var(--ultron-danger);
+    font-size: 0.85rem;
+}
+
+.ultron-progress__loading {
+    color: var(--ultron-page-text-muted);
+}
+
+.ultron-progress__log {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+
+    border: var(--ultron-border);
+    border-radius: var(--radius-medium);
+
+    background: var(--ultron-panel);
+
+    overflow: hidden;
+}
+
+.ultron-progress__log-heading {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: var(--ultron-border);
+
+    color: var(--ultron-text-secondary);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ultron-progress__log-empty {
+    padding: var(--space-3);
+    color: var(--ultron-text-muted);
+    font-size: 0.85rem;
+}
+
+.ultron-progress__log-entry {
+    display: flex;
+    gap: var(--space-3);
+
+    padding: 8px var(--space-3);
+    border-bottom: 1px solid rgba(20, 23, 26, 0.1);
+
+    font-size: 0.8rem;
+
+    overflow-y: auto;
+}
+
+.ultron-progress__log-entry:last-child {
+    border-bottom: none;
+}
+
+.ultron-progress__log-entry span:first-child {
+    flex-shrink: 0;
+    color: var(--ultron-text-muted);
+    font-family: var(--font-monospace);
+}
+
+.ultron-progress__log-entry--warning span:last-child {
+    color: var(--ultron-warning);
+}
+
+.ultron-progress__log-entry--error span:last-child {
+    color: var(--ultron-danger);
+}
+
+
+/* --- Detail ------------------------------------------------------- */
+
+.ultron-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+
+    height: 100%;
+    min-height: 0;
+}
+
+.ultron-detail__header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+}
+
+.ultron-detail__back {
+    flex-shrink: 0;
+
+    padding: 6px 14px;
+
+    border: var(--ultron-border);
+    border-radius: var(--radius-small);
+
+    background: none;
+    color: var(--ultron-page-text-muted);
+
+    cursor: pointer;
+}
+
+.ultron-detail__back:hover {
+    border-color: var(--ultron-border-color-strong);
+    color: var(--ultron-page-text);
+}
+
+.ultron-detail__resume {
+    flex-shrink: 0;
+    margin-left: auto;
+
+    padding: 6px 16px;
+
+    border: 1px solid var(--ultron-page-accent);
+    border-radius: var(--radius-small);
+
+    background: var(--ultron-page-accent-muted);
+    color: var(--ultron-page-accent);
+
+    font-size: 0.8rem;
+
+    cursor: pointer;
+
+    transition: background var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-detail__resume:hover:not(:disabled) {
+    background: rgba(255, 140, 9, 0.16);
+}
+
+.ultron-detail__resume:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.ultron-detail__identity h2 {
+    margin: 0;
+    color: var(--ultron-page-text);
+}
+
+.ultron-detail__identity p {
+    margin: 4px 0 0;
+    color: var(--ultron-page-text-muted);
+    font-size: 0.85rem;
+}
+
+.ultron-detail__message {
+    color: var(--ultron-page-text-muted);
+}
+
+.ultron-detail__message--error {
+    color: var(--ultron-danger);
+}
+
+.ultron-detail__tabs {
+    display: flex;
+    gap: var(--space-2);
+    border-bottom: var(--ultron-border);
+}
+
+.ultron-detail__tab {
+    padding: 8px 16px;
+
+    border: none;
+    border-bottom: 2px solid transparent;
+
+    background: none;
+    color: var(--ultron-page-text-muted);
+    font-size: 0.85rem;
+
+    cursor: pointer;
+}
+
+.ultron-detail__tab:hover {
+    color: var(--ultron-page-text);
+}
+
+.ultron-detail__tab--active {
+    border-bottom-color: var(--ultron-page-accent);
+    color: var(--ultron-page-accent);
+}
+
+.ultron-detail__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+
+/* --- Sources ------------------------------------------------------- */
+
+.ultron-sources {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.ultron-sources__empty {
+    color: var(--ultron-page-text-muted);
+}
+
+.ultron-sources__item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    padding: var(--space-3);
+
+    border: var(--ultron-border);
+    border-radius: var(--radius-medium);
+
+    background: var(--ultron-panel);
+    color: var(--ultron-text);
+    text-decoration: none;
+
+    transition:
+        border-color var(--duration-fast) var(--ease-standard),
+        background var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-sources__item:hover {
+    border-color: var(--ultron-border-color-strong);
+    background: var(--ultron-panel-hover);
+}
+
+.ultron-sources__item--highlighted {
+    border-color: var(--ultron-accent);
+    box-shadow: var(--ultron-glow-medium);
+}
+
+.ultron-sources__meta {
+    display: flex;
+    justify-content: space-between;
+
+    color: var(--ultron-text-muted);
+    font-family: var(--font-monospace);
+    font-size: 0.72rem;
+}
+
+.ultron-sources__item strong {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.ultron-sources__relevance {
+    height: 3px;
+    margin-top: 2px;
+    border-radius: 2px;
+
+    background: rgba(20, 23, 26, 0.1);
+
+    overflow: hidden;
+}
+
+.ultron-sources__relevance span {
+    display: block;
+    height: 100%;
+    background: var(--ultron-accent-muted);
+}
+
+
+/* --- Curriculum --------------------------------------------------- */
+
+.ultron-curriculum {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.ultron-curriculum__empty {
+    color: var(--ultron-page-text-muted);
+}
+
+.ultron-curriculum__count {
+    margin: 0 0 2px;
+
+    color: var(--ultron-page-text-muted);
+    font-family: var(--font-monospace);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.ultron-curriculum__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* One module = a numbered node on a rail + its card */
+.ultron-curriculum__module {
+    display: flex;
+    gap: var(--space-3);
+}
+
+/* The learning-path rail: the node, plus a line running down to the
+   next module (hidden on the last one) */
+.ultron-curriculum__rail {
+    position: relative;
+    flex: 0 0 30px;
+    display: flex;
+    justify-content: center;
+}
+
+.ultron-curriculum__module:not(.ultron-curriculum__module--last)
+    .ultron-curriculum__rail::before {
+    content: "";
+    position: absolute;
+    top: 22px;
+    bottom: calc(-1 * var(--space-3) - 4px);
+    left: 50%;
+    width: 2px;
+
+    background: rgba(20, 23, 26, 0.18);
+    transform: translateX(-50%);
+}
+
+.ultron-curriculum__node {
+    position: relative;
+    z-index: 1;
+
+    display: grid;
+    place-items: center;
+
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+
+    border: 2px solid var(--ultron-border-color-strong);
+    background: var(--ultron-panel-strong);
+    color: var(--ultron-accent-bright);
+
+    font-family: var(--font-monospace);
+    font-size: 0.78rem;
+    font-weight: 600;
+
+    transition:
+        background var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard),
+        color var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-curriculum__module--expanded .ultron-curriculum__node {
+    border-color: var(--ultron-accent);
+    background: var(--ultron-accent);
+    color: #f5f7f8;
+    box-shadow: var(--ultron-glow-small);
+}
+
+.ultron-curriculum__card {
+    flex: 1;
+    min-width: 0;
+
+    border: var(--ultron-border);
+    border-radius: var(--radius-medium);
+
+    background: linear-gradient(
+        180deg,
+        var(--ultron-panel-strong),
+        var(--ultron-panel)
+    );
+
+    overflow: hidden;
+
+    transition:
+        border-color var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard),
+        transform var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-curriculum__module:not(.ultron-curriculum__module--expanded)
+    .ultron-curriculum__card:hover {
+    border-color: var(--ultron-border-color-strong);
+    box-shadow: var(--ultron-glow-small);
+    transform: translateX(2px);
+}
+
+.ultron-curriculum__module--expanded .ultron-curriculum__card {
+    border-color: var(--ultron-accent);
+    box-shadow: var(--ultron-glow-medium);
+}
+
+.ultron-curriculum__toggle {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+
+    padding: var(--space-3) var(--space-4);
+
+    border: none;
+    background: none;
+    color: var(--ultron-text);
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.ultron-curriculum__eyebrow {
+    color: var(--ultron-text-muted);
+    font-family: var(--font-monospace);
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.ultron-curriculum__title {
+    color: var(--ultron-text);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.ultron-curriculum__preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+
+    overflow: hidden;
+
+    color: var(--ultron-text-secondary);
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+.ultron-curriculum__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: 4px;
+
+    color: var(--ultron-text-muted);
+    font-family: var(--font-monospace);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.ultron-curriculum__chevron {
+    margin-left: auto;
+    font-size: 0.7rem;
+
+    transform: rotate(-90deg);
+    transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-curriculum__chevron[data-open="true"] {
+    transform: rotate(0deg);
+}
+
+.ultron-curriculum__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border-top: var(--ultron-border);
+}
+
+.ultron-curriculum__objective {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+
+    border-left: 2px solid var(--ultron-accent);
+    border-radius: 0 var(--radius-small) var(--radius-small) 0;
+
+    background: rgba(20, 23, 26, 0.05);
+    color: var(--ultron-text-secondary);
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.ultron-curriculum__objective span {
+    display: block;
+    margin-bottom: 3px;
+
+    color: var(--ultron-accent-bright);
+    font-family: var(--font-monospace);
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.ultron-curriculum__summary {
+    margin: 0;
+    color: var(--ultron-text-secondary);
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+/* [n] source citation inside curriculum text — a small numbered tag
+   linking to the cited page */
+.ultron-citation {
+    display: inline-block;
+    min-width: 1.4em;
+    margin: 0 1px;
+    padding: 0 4px;
+
+    border: var(--ultron-border);
+    border-radius: 4px;
+    background: var(--ultron-panel);
+
+    color: var(--ultron-accent-bright);
+    font-family: var(--font-monospace);
+    font-size: 0.68rem;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    vertical-align: 0.15em;
+
+    transition: background var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-citation:hover {
+    background: var(--ultron-panel-hover);
+}
+
+.ultron-curriculum__source-number,
+.ultron-sources__number {
+    margin-right: 6px;
+
+    font-family: var(--font-monospace);
+    font-weight: 600;
+}
+
+.ultron-curriculum__key-points {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ultron-curriculum__key-points li {
+    position: relative;
+    padding-left: var(--space-4);
+
+    color: var(--ultron-text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.ultron-curriculum__key-points li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 0.5em;
+
+    width: 5px;
+    height: 5px;
+
+    background: var(--ultron-accent);
+    transform: rotate(45deg);
+}
+
+.ultron-curriculum__sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.ultron-curriculum__source {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 4px 12px;
+
+    border: var(--ultron-border);
+    border-radius: 999px;
+
+    background: var(--ultron-panel-strong);
+    color: var(--ultron-text-secondary);
+    font-size: 0.7rem;
+    text-decoration: none;
+
+    transition:
+        border-color var(--duration-fast) var(--ease-standard),
+        color var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-curriculum__source:hover {
+    border-color: var(--ultron-border-color-strong);
+    color: var(--ultron-accent-bright);
+}
+
+.ultron-curriculum__source-dot {
+    flex-shrink: 0;
+
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+
+    background: var(--ultron-accent-muted);
+}
+
+
+/* --- Q&A ------------------------------------------------------------- */
+
+.ultron-qa {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.ultron-qa__form {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.ultron-qa__form input {
+    flex: 1;
+
+    padding: 10px 14px;
+
+    border: var(--ultron-border);
+    border-radius: var(--radius-medium);
+
+    background: var(--ultron-panel);
+    color: var(--ultron-text);
+    font-family: inherit;
+}
+
+.ultron-qa__form input:focus {
+    border-color: var(--ultron-accent);
+    box-shadow: var(--ultron-glow-small);
+    outline: none;
+}
+
+.ultron-qa__form button {
+    padding: 10px 20px;
+
+    border: var(--ultron-border-strong);
+    border-radius: var(--radius-medium);
+
+    background: var(--ultron-panel);
+    color: var(--ultron-accent-bright);
+    font-family: var(--font-monospace);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    cursor: pointer;
+}
+
+.ultron-qa__form button:hover:not(:disabled) {
+    background: var(--ultron-panel-hover);
+    box-shadow: var(--ultron-glow-medium);
+}
+
+.ultron-qa__form button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.ultron-qa__error {
+    color: var(--ultron-danger);
+    font-size: 0.85rem;
+}
+
+.ultron-qa__answer {
+    padding: var(--space-4);
+
+    border: var(--ultron-border);
+    border-radius: var(--radius-medium);
+
+    background: var(--ultron-panel);
+}
+
+.ultron-qa__answer p {
+    margin: 0;
+    color: var(--ultron-text);
+    line-height: 1.6;
+}
+
+.ultron-qa__citation-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 18px;
+    height: 18px;
+    margin: 0 2px;
+    padding: 0 4px;
+
+    border: none;
+    border-radius: var(--radius-small);
+
+    background: var(--ultron-accent-muted);
+    color: #f5f7f8;
+    font-family: var(--font-monospace);
+    font-size: 0.68rem;
+    font-weight: 700;
+    vertical-align: middle;
+
+    cursor: pointer;
+}
+
+.ultron-qa__citation-badge:hover {
+    background: var(--ultron-accent);
+}
+
+
+/* --- Research windows ---------------------------------------------
+   One floating window per subtopic on a "desk" (ResearchWindows.tsx).
+   Windows are absolutely positioned by inline left/top/z-index; the
+   tray above reopens closed ones. */
+
+.ultron-windows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.ultron-windows__empty {
+    color: var(--ultron-page-text-muted);
+}
+
+.ultron-windows__tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.ultron-windows__tray-item,
+.ultron-windows__arrange {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    max-width: 240px;
+    padding: 5px 10px;
+
+    border: var(--ultron-border);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--ultron-page-text);
+
+    font: inherit;
+    font-size: 0.74rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    cursor: pointer;
+
+    transition:
+        background var(--duration-fast) var(--ease-standard),
+        color var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-windows__tray-item span {
+    font-family: var(--font-monospace);
+    opacity: 0.75;
+}
+
+/* Open windows read as "lit" chips; closed ones stay dim until clicked */
+.ultron-windows__tray-item--open {
+    border: var(--ultron-border-strong);
+    background: var(--ultron-panel-strong);
+    color: var(--ultron-accent-bright);
+}
+
+.ultron-windows__tray-item:hover,
+.ultron-windows__arrange:hover:not(:disabled) {
+    background: var(--ultron-panel-hover);
+    color: var(--ultron-accent-bright);
+}
+
+.ultron-windows__arrange {
+    margin-left: auto;
+
+    font-family: var(--font-monospace);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ultron-windows__arrange:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+.ultron-windows__desk {
+    position: relative;
+
+    min-height: 420px;
+}
+
+.ultron-window {
+    position: absolute;
+
+    display: flex;
+    flex-direction: column;
+
+    max-height: 380px;
+
+    border: var(--ultron-border-strong);
+    border-radius: var(--radius-medium);
+    background: var(--ultron-panel-strong);
+    box-shadow: var(--ultron-glow-medium);
+
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    overflow: hidden;
+
+    animation: ultron-window-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    transition: box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+/* The window last clicked or dragged sits on top with a deeper shadow */
+.ultron-window--front {
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow:
+        0 10px 28px rgba(20, 23, 26, 0.26),
+        0 2px 6px rgba(20, 23, 26, 0.14);
+}
+
+.ultron-window__bar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--space-2);
+
+    padding: 8px 8px 8px 12px;
+
+    border-bottom: var(--ultron-border);
+    background: rgba(20, 23, 26, 0.06);
+
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.ultron-window__bar:active {
+    cursor: grabbing;
+}
+
+.ultron-window__ordinal {
+    flex: 0 0 auto;
+
+    color: var(--ultron-text-muted);
+    font-family: var(--font-monospace);
+    font-size: 0.72rem;
+}
+
+.ultron-window__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+
+    color: var(--ultron-text);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ultron-window__close {
+    flex: 0 0 auto;
+
+    width: 26px;
+    height: 26px;
+
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ultron-text-secondary);
+
+    font-size: 1.1rem;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition: background var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-window__close:hover {
+    background: rgba(20, 23, 26, 0.1);
+    color: var(--ultron-text);
+}
+
+.ultron-window__close:focus-visible {
+    outline: 2px solid var(--ultron-accent);
+    outline-offset: 1px;
+}
+
+.ultron-window__body {
+    flex: 1 1 auto;
+    min-height: 0;
+
+    padding: 12px 14px;
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+}
+
+.ultron-window__body p {
+    margin: 0 0 10px;
+
+    color: var(--ultron-text-secondary);
+    font-size: 0.84rem;
+    line-height: 1.6;
+}
+
+.ultron-window__body p:last-child {
+    margin-bottom: 0;
+}
+
+.ultron-window__placeholder {
+    font-style: italic;
+}
+
+/* Sources sit on one line that scrolls sideways, so the footer stays a
+   single chip tall however many sources a subtopic has */
+.ultron-window__sources {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 6px;
+
+    padding: 6px 12px;
+    border-top: var(--ultron-border);
+
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(20, 23, 26, 0.25) transparent;
+}
+
+.ultron-window__sources::-webkit-scrollbar {
+    height: 4px;
+}
+
+.ultron-window__sources::-webkit-scrollbar-thumb {
+    border-radius: 2px;
+    background: rgba(20, 23, 26, 0.25);
+}
+
+.ultron-window__source {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+
+    white-space: nowrap;
+
+    padding: 2px 8px;
+
+    border: var(--ultron-border);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--ultron-text-secondary);
+
+    font-size: 0.7rem;
+    text-decoration: none;
+
+    transition: background var(--duration-fast) var(--ease-standard);
+}
+
+.ultron-window__source span {
+    color: var(--ultron-accent-bright);
+    font-family: var(--font-monospace);
+    font-weight: 600;
+}
+
+.ultron-window__source:hover {
+    background: var(--ultron-panel-hover);
+}
+
+@keyframes ultron-window-in {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Narrow screens: no room to float — windows stack in order, and the
+   inline position styles are ignored by static positioning */
+@media (max-width: 760px) {
+    .ultron-windows__desk {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+
+        height: auto !important;
+        min-height: 0;
+    }
+
+    .ultron-window {
+        position: static;
+
+        width: 100% !important;
+        max-height: none;
+    }
+
+    .ultron-window__bar {
+        cursor: default;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .ultron-card,
+    .ultron-progress__bar-fill,
+    .ultron-curriculum__node,
+    .ultron-curriculum__card,
+    .ultron-curriculum__chevron,
+    .ultron-curriculum__source {
+        transition: none;
+    }
+
+    .ultron-window {
+        animation: none;
+    }
+}

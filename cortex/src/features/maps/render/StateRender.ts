@@ -1,6 +1,7 @@
 // MapLibre style types
 import type {
     LineLayerSpecification,
+    SymbolLayerSpecification,
 } from "maplibre-gl";
 
 
@@ -22,6 +23,18 @@ export const stateSource = {
 };
 
 
+// Natural Earth's Admin-1 set is worldwide and hugely uneven — the US
+// has 51 clean states, but many countries (Slovenia, the UK, Malta...)
+// are cut down to municipality level, which renders as a county-line
+// mesh. Both the borders and the labels are scoped to the US so the
+// overlay stays a clean state map.
+const US_ONLY_FILTER: LineLayerSpecification["filter"] = [
+    "==",
+    ["get", "admin"],
+    "United States of America",
+];
+
+
 // Build the state and province glow
 function buildStateGlowLayer():
     LineLayerSpecification {
@@ -35,11 +48,14 @@ function buildStateGlowLayer():
         source:
             STATE_SOURCE_ID,
 
+        filter:
+            US_ONLY_FILTER,
+
         minzoom:
-            4,
+            3.5,
 
         maxzoom:
-            13,
+            14,
 
         layout: {
             "line-cap":
@@ -51,7 +67,7 @@ function buildStateGlowLayer():
 
         paint: {
             "line-color":
-                "rgba(32, 157, 210, 0.32)",
+                "rgba(32, 157, 210, 0.4)",
 
             "line-opacity": [
                 "interpolate",
@@ -62,19 +78,19 @@ function buildStateGlowLayer():
                     "zoom",
                 ],
 
-                4,
+                3.5,
                 0,
 
-                5,
-                0.22,
+                4.5,
+                0.32,
 
                 7,
-                0.38,
+                0.5,
 
-                10,
-                0.24,
+                11,
+                0.3,
 
-                13,
+                14,
                 0,
             ],
 
@@ -87,17 +103,17 @@ function buildStateGlowLayer():
                     "zoom",
                 ],
 
-                4,
-                1.2,
-
-                7,
-                1.8,
-
-                10,
+                3.5,
                 1.4,
 
-                13,
-                0.8,
+                7,
+                2.2,
+
+                11,
+                1.6,
+
+                14,
+                0.9,
             ],
 
             "line-blur":
@@ -120,11 +136,14 @@ function buildStateCoreLayer():
         source:
             STATE_SOURCE_ID,
 
+        filter:
+            US_ONLY_FILTER,
+
         minzoom:
-            4,
+            3.5,
 
         maxzoom:
-            13,
+            14,
 
         layout: {
             "line-cap":
@@ -136,7 +155,7 @@ function buildStateCoreLayer():
 
         paint: {
             "line-color":
-                "rgba(76, 181, 224, 0.66)",
+                "rgba(104, 205, 240, 0.82)",
 
             "line-opacity": [
                 "interpolate",
@@ -147,20 +166,20 @@ function buildStateCoreLayer():
                     "zoom",
                 ],
 
-                4,
+                3.5,
                 0,
 
-                5,
-                0.3,
+                4.5,
+                0.5,
 
                 7,
-                0.52,
+                0.72,
 
-                10,
-                0.34,
+                11,
+                0.46,
 
-                13,
-                0,
+                14,
+                0.16,
             ],
 
             "line-width": [
@@ -172,21 +191,21 @@ function buildStateCoreLayer():
                     "zoom",
                 ],
 
-                4,
-                0.25,
-
-                7,
-                0.5,
-
-                10,
+                3.5,
                 0.4,
 
-                13,
-                0.2,
+                7,
+                0.75,
+
+                11,
+                0.6,
+
+                14,
+                0.3,
             ],
 
             "line-dasharray": [
-                3,
+                2.5,
                 2,
             ],
         },
@@ -194,12 +213,118 @@ function buildStateCoreLayer():
 }
 
 
-// Build all state and province layers
+// Build the US state-name label layer. Natural Earth Admin-1 covers the
+// whole world, so this is scoped to the United States — worldwide
+// province names would swamp the wide view. Names sit on each state's
+// interior point, uppercase and letter-spaced to read as an atlas
+// overlay, and fade out by zoom 9 once the camera is inside one state.
+function buildStateLabelLayer():
+    SymbolLayerSpecification {
+    return {
+        id:
+            "jarvis-state-label",
+
+        type:
+            "symbol",
+
+        source:
+            STATE_SOURCE_ID,
+
+        minzoom:
+            3.8,
+
+        maxzoom:
+            9,
+
+        filter:
+            US_ONLY_FILTER,
+
+        layout: {
+            "text-field": [
+                "coalesce",
+                ["get", "name_en"],
+                ["get", "name"],
+            ],
+
+            "text-font": ["Noto Sans Regular"],
+
+            "text-transform": "uppercase",
+            "text-letter-spacing": 0.22,
+
+            "text-size": [
+                "interpolate",
+                ["linear"],
+                ["zoom"],
+
+                4,
+                9,
+
+                6,
+                11,
+
+                8,
+                13,
+            ],
+
+            "text-max-width": 8,
+            "text-line-height": 1.1,
+            "text-padding": 2,
+
+            "text-allow-overlap": false,
+            "text-ignore-placement": false,
+
+            "symbol-sort-key": [
+                "to-number",
+                ["coalesce", ["get", "labelrank"], 5],
+            ],
+        },
+
+        paint: {
+            "text-color": "rgba(126, 200, 224, 0.92)",
+
+            "text-halo-color": "rgba(0, 10, 17, 0.98)",
+            "text-halo-width": 1.8,
+            "text-halo-blur": 0.7,
+
+            "text-opacity": [
+                "interpolate",
+                ["linear"],
+                ["zoom"],
+
+                3.8,
+                0,
+
+                4.6,
+                0.88,
+
+                7.5,
+                0.88,
+
+                9,
+                0,
+            ],
+        },
+    };
+}
+
+
+// Build all state and province border layers
 export function buildStateLayers() {
     return {
         layers: [
             buildStateGlowLayer(),
             buildStateCoreLayer(),
+        ],
+    };
+}
+
+
+// Build the state and province label layers (kept separate so the style
+// can place them ahead of settlement labels in collision order)
+export function buildStateLabelLayers() {
+    return {
+        layers: [
+            buildStateLabelLayer(),
         ],
     };
 }

@@ -168,6 +168,7 @@
         1px solid rgba(53, 231, 255, 0.16);
 
     background:
+        var(--atmosphere-panel-reflection),
         linear-gradient(145deg,
             rgba(3, 19, 31, 0.74),
             rgba(2, 12, 22, 0.42));

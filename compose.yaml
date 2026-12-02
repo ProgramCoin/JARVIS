@@ -16,10 +16,51 @@ services:
       # operations (inspect/stats) against this socket.
       - /var/run/docker.sock:/var/run/docker.sock:ro
 
+      # Persistent storage for Ultron's expertise profiles (SQLite) —
+      # without this, the database would be wiped on every rebuild
+      - ultron-data:/data
+      - holograms-data:/data-holograms
+
+      # Live code: the backend source is mounted over the copy baked into
+      # the image, and uvicorn already runs with --reload, so edits apply
+      # within a second or two — no rebuild needed. Only changes to
+      # requirements.txt or the Dockerfile still need --build.
+      - ./core/app:/app/app
+      - ./core/intelligence:/app/intelligence
+      - ./core/ultron:/app/ultron
+      - ./core/holograms:/app/holograms
+      - ./core/spotify:/app/spotify
+
     environment:
       LLM_BASE_URL: http://jarvis-llm:8080/v1
+      # Ultron's meaning-based Q&A search (see jarvis-embed below).
+      # Leave empty to fall back to keyword search only.
+      EMBEDDING_BASE_URL: http://jarvis-embed:8090/v1
+      # Your local time zone — reminder times ("at 8am") and the
+      # briefing use it
+      JARVIS_TIMEZONE: ${JARVIS_TIMEZONE:-America/Chicago}
+      # Briefing weather/news location if no place is saved as "home" on
+      # the map
+      JARVIS_HOME_LOCATION: ${JARVIS_HOME_LOCATION:-}
+      # PC control (open links/apps, list windows): set the same secret
+      # here (.env) and in the host agent's environment. Unset = off.
+      HOST_AGENT_TOKEN: ${HOST_AGENT_TOKEN:-}
       LLM_MODEL: Qwen3-4B-Instruct-2507
+      TTS_SERVICE_URL: http://jarvis-tts:8100
+      HOLOGRAM_SERVICE_URL: http://jarvis-3d:8200
       NEWSDATA_API_KEY: ${NEWSDATA_API_KEY}
+      TAVILY_API_KEY: ${TAVILY_API_KEY}
+      SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID}
+      SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET}
+      SPOTIFY_REDIRECT_URI: ${SPOTIFY_REDIRECT_URI}
+      # JARVIS chat tools (see core/app/tools/). Weather, Wikipedia,
+      # dictionary, and currency need no key. Movie lookups need a free
+      # key from https://www.omdbapi.com/apikey.aspx; sports scores work
+      # out of the box on TheSportsDB's shared test key but accept a
+      # personal one from https://www.thesportsdb.com/api.php.
+      OMDB_API_KEY: ${OMDB_API_KEY:-}
+      THESPORTSDB_API_KEY: ${THESPORTSDB_API_KEY:-3}
+      CORTEX_URL: http://localhost:5173
       NVIDIA_VISIBLE_DEVICES: all
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
 
@@ -35,6 +76,56 @@ services:
     depends_on:
       jarvis-llm:
         condition: service_started
+      jarvis-tts:
+        condition: service_started
+      jarvis-3d:
+        condition: service_started
+      jarvis-embed:
+        condition: service_started
+
+    restart: unless-stopped
+
+  # Small text-embedding model for Ultron's meaning-based Q&A search.
+  # CPU only (the GPU's 4 GB already holds the chat LLM) — nomic-embed-
+  # text is ~140 MB and fast enough on CPU for chunk-sized inputs.
+  jarvis-embed:
+    image: ghcr.io/ggml-org/llama.cpp:server
+
+    container_name: jarvis-embed
+
+    ports:
+      - "8090:8090"
+
+    volumes:
+      - huggingface-cache:/root/.cache/huggingface
+
+    command:
+      - "-hf"
+      - "nomic-ai/nomic-embed-text-v1.5-GGUF:Q8_0"
+      - "--embeddings"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8090"
+      # 4 slots x 2048 tokens; each input (a ~1200-char chunk) must fit
+      # in one micro-batch for this non-causal model
+      - "--ctx-size"
+      - "8192"
+      - "--parallel"
+      - "4"
+      - "--batch-size"
+      - "2048"
+      - "--ubatch-size"
+      - "2048"
+
+    # The image's built-in health check probes the default port 8080;
+    # point it at the port this server actually listens on
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8090/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
 
     restart: unless-stopped
 
@@ -95,5 +186,72 @@ services:
 
     restart: unless-stopped
 
+  jarvis-tts:
+    build:
+      context: ./voice-service
+      dockerfile: Dockerfile
+
+    container_name: jarvis-tts
+
+    ports:
+      - "8100:8100"
+
+    environment:
+      # Kokoro-82M voice. British male options all live in the baked-in
+      # voices file, so switching is just this line + a restart:
+      # bm_george, bm_lewis, bm_daniel, bm_fable. The light "JARVIS"
+      # filter is in voice-service/main.py.
+      KOKORO_VOICE: bm_lewis
+      KOKORO_SPEED: "1.0"
+      # "off" = serve raw Kokoro (most natural/neutral). "on" = apply the
+      # light shaping filter in voice-service/main.py. Toggling needs only
+      # a container recreate, not a rebuild.
+      VOICE_FILTER: "off"
+
+    restart: unless-stopped
+
+  # Thin client (see hologram-service/main.py) — forwards prompts to a
+  # Lightning AI endpoint (SDXL-Turbo -> Zero123++ -> InstantMesh, see
+  # lightning-hologram/) and streams the GLB back. No GPU. Falls back to
+  # a keyword-matched primitive mesh when the endpoint is unset or fails.
+  jarvis-3d:
+    build:
+      context: ./hologram-service
+      dockerfile: Dockerfile
+
+    container_name: jarvis-3d
+
+    ports:
+      - "8200:8200"
+
+    environment:
+      # From the Lightning deploy step (see lightning-hologram/README.md).
+      # Leave unset to run on the primitive fallback only.
+      LIGHTNING_ENDPOINT_URL: ${LIGHTNING_ENDPOINT_URL:-}
+      LIGHTNING_API_KEY: ${LIGHTNING_API_KEY:-}
+      # Optional defaults for starting/stopping the Studio from the
+      # Holograms tab — usually entered there instead (saved in the
+      # hologram-config volume). The account key comes from
+      # lightning.ai → Settings → Keys.
+      LIGHTNING_USER_ID: ${LIGHTNING_USER_ID:-}
+      LIGHTNING_ACCOUNT_API_KEY: ${LIGHTNING_ACCOUNT_API_KEY:-}
+      LIGHTNING_STUDIO_NAME: ${LIGHTNING_STUDIO_NAME:-}
+      LIGHTNING_TEAMSPACE: ${LIGHTNING_TEAMSPACE:-}
+      LIGHTNING_OWNER: ${LIGHTNING_OWNER:-}
+
+    volumes:
+      # Generator settings saved from the Holograms tab
+      - hologram-config:/config
+      # Live code, as for the jarvis service (reloads on save)
+      - ./hologram-service/main.py:/app/main.py
+      - ./hologram-service/generator.py:/app/generator.py
+
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8200", "--reload"]
+
+    restart: unless-stopped
+
 volumes:
   huggingface-cache:
+  ultron-data:
+  holograms-data:
+  hologram-config:

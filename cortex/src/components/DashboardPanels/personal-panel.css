@@ -1,0 +1,145 @@
+/* Memory & reminders panel (PersonalPanel.tsx) */
+.dashboard-panel.personal-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.personal-panel__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.personal-panel__tabs {
+    display: flex;
+    gap: 2px;
+}
+
+.personal-panel__tabs button {
+    padding: 4px 8px;
+
+    border: var(--border-thin);
+    background: transparent;
+    color: var(--color-text-muted);
+
+    font-family: var(--font-monospace);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.personal-panel__tabs button.is-active {
+    border-color: var(--color-border-strong);
+    background: rgba(53, 231, 255, 0.1);
+    color: var(--color-cyan-bright);
+}
+
+.personal-panel__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    gap: var(--space-2);
+}
+
+.personal-panel__list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 4px;
+
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    overflow-y: auto;
+}
+
+.personal-panel__list li {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+
+    padding: 6px 8px;
+
+    border-left: 2px solid rgba(53, 231, 255, 0.35);
+    background: rgba(53, 231, 255, 0.04);
+}
+
+.personal-panel__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    color: var(--color-text-secondary);
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+.personal-panel__meta {
+    color: var(--color-text-muted);
+    font-family: var(--font-monospace);
+    font-size: 0.66rem;
+}
+
+.personal-panel__list button {
+    flex: 0 0 auto;
+
+    border: none;
+    background: none;
+    color: var(--color-text-muted);
+
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.personal-panel__list button:hover {
+    color: var(--color-danger);
+}
+
+.personal-panel__form {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.personal-panel__form input {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    padding: 6px 8px;
+
+    border: var(--border-thin);
+    border-radius: var(--radius-small);
+    background: rgba(0, 4, 8, 0.6);
+    color: var(--color-text);
+
+    font: inherit;
+    font-size: 0.76rem;
+}
+
+.personal-panel__form .personal-panel__minutes {
+    flex: 0 0 56px;
+}
+
+.personal-panel__form button {
+    padding: 6px 10px;
+
+    border: var(--border-thin);
+    border-radius: var(--radius-small);
+    background: rgba(0, 4, 8, 0.9);
+    color: var(--color-cyan-bright);
+
+    font-family: var(--font-monospace);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+}
+
+.personal-panel__error {
+    margin: 0;
+    color: var(--color-danger);
+    font-size: 0.74rem;
+}

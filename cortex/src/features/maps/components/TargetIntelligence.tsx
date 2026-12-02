@@ -24,6 +24,8 @@ import {
 
 // Panel styles
 import "./TargetIntelligence.css";
+import { PLACES_EVENT } from "../hooks/useSavedPlacePins";
+import { TargetExtras } from "./TargetExtras";
 
 
 interface TargetIntelligenceProps {
@@ -66,6 +68,11 @@ export function TargetIntelligence({
     const [
         isSummaryCollapsed,
         setIsSummaryCollapsed,
+    ] = useState(false);
+
+    const [
+        isPanelCollapsed,
+        setIsPanelCollapsed,
     ] = useState(false);
 
     const feedRef =
@@ -330,12 +337,50 @@ export function TargetIntelligence({
                 isVisible
                     ? "jarvis-map__intel--visible"
                     : "",
+                isPanelCollapsed
+                    ? "jarvis-map__intel--collapsed"
+                    : "",
             ].join(" ")}
             aria-live="polite"
         >
-            {/* Fixed panel header */}
-            <div className="jarvis-map__intel-header">
+            {/* Fixed panel header — click to collapse/expand everything
+                below it */}
+            <div
+                className="jarvis-map__intel-header"
+                onClick={() =>
+                    setIsPanelCollapsed(
+                        currentValue =>
+                            !currentValue,
+                    )
+                }
+                role="button"
+                tabIndex={0}
+                aria-expanded={
+                    !isPanelCollapsed
+                }
+                onKeyDown={event => {
+                    if (
+                        event.key === "Enter" ||
+                        event.key === " "
+                    ) {
+                        event.preventDefault();
+
+                        setIsPanelCollapsed(
+                            currentValue =>
+                                !currentValue,
+                        );
+                    }
+                }}
+            >
                 <span>
+                    <span className="jarvis-map__intel-chevron">
+                        {
+                            isPanelCollapsed
+                                ? "▸"
+                                : "▾"
+                        }
+                    </span>
+
                     Target intelligence
                 </span>
 
@@ -343,6 +388,9 @@ export function TargetIntelligence({
                     Tracking
                 </span>
             </div>
+
+            {/* Collapsible panel body */}
+            <div className="jarvis-map__intel-body">
 
             {/* Selected target identity */}
             <div className="jarvis-map__target-identity">
@@ -398,6 +446,12 @@ export function TargetIntelligence({
                     </strong>
                 </div>
             </div>
+
+            {/* Weather, distance from home, save place */}
+            <TargetExtras
+                location={selectedLocation}
+                onPlacesChanged={() => window.dispatchEvent(new Event(PLACES_EVENT))}
+            />
 
             {/* Collapsible intelligence summary */}
             <section
@@ -653,6 +707,8 @@ export function TargetIntelligence({
                         )}
                 </div>
             </section>
+
+            </div>
         </aside>
     );
 }

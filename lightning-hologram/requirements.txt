@@ -1,0 +1,27 @@
+# Lightning AI hologram endpoint — install on top of the Lightning GPU
+# base image (which already ships torch + the CUDA toolkit).
+#
+# Install order (see README.md):
+#   1. git clone https://github.com/VAST-AI-Research/TripoSR
+#   2. strip the torch pins from TripoSR/requirements.txt, then:
+#        pip install -r TripoSR/requirements.txt
+#      (torchmcubes compiles a CUDA extension — if it fails,
+#       pip install --no-build-isolation "git+https://github.com/tatsy/torchmcubes.git")
+#   3. pip install -r requirements.txt        (this file — pins win)
+
+litserve>=0.2
+fastapi
+uvicorn[standard]
+
+# Pinned to a combo that works with a modern torch and supports SDXL-Turbo
+diffusers==0.31.0
+transformers==4.46.3
+accelerate
+safetensors
+huggingface-hub
+
+rembg
+onnxruntime
+trimesh
+numpy
+Pillow

@@ -1,3 +1,5 @@
+import { CORE_API_URL } from "../../../services/apiBase";
+
 // Supported report severity levels
 export type IntelligenceSeverity =
     | "informational"
@@ -43,9 +45,6 @@ export interface LocationIntelligenceResponse {
 
 
 // Core API address
-const CORE_API_URL =
-    import.meta.env.VITE_CORE_API_URL ??
-    "http://localhost:9000";
 
 
 // Request intelligence for one selected location

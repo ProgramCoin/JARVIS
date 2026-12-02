@@ -7,99 +7,18 @@
 
     overflow: hidden;
     isolation: isolate;
+
+    transition: background 0.5s ease;
 }
 
-
-/* Ambient interface atmosphere — mirrors the idle screen's resting glow
-   exactly, so there is no jarring handoff once Mission Control mounts
-   already awake */
-.mission-control__atmosphere {
-    position: absolute;
-    z-index: 0;
-
-    inset: 0;
-
-    overflow: hidden;
-
-    background:
-        radial-gradient(circle at 50% 47%,
-            rgba(22, 127, 174, 0.065) 0%,
-            rgba(6, 57, 87, 0.025) 20%,
-            transparent 47%);
-
-    opacity: 0.52;
-
-    pointer-events: none;
-
-    animation:
-        mission-control-atmosphere-breathe 10s ease-in-out infinite;
-}
-
-
-/* Central ambient reactor glow */
-.mission-control__ambient-glow {
-    position: absolute;
-
-    left: 50%;
-    top: 50%;
-
-    width: clamp(340px, 42vw, 760px);
-    aspect-ratio: 1;
-
-    border-radius: 50%;
-
-    background:
-        radial-gradient(circle,
-            rgba(53, 231, 255, 0.09) 0%,
-            rgba(53, 231, 255, 0.035) 35%,
-            transparent 72%);
-
-    filter:
-        blur(32px);
-
-    opacity: 0.45;
-
-    transform:
-        translate(-50%, -50%) scale(0.86);
-}
-
-
-/* Large atmospheric ring */
-.mission-control__ambient-ring {
-    position: absolute;
-
-    left: 50%;
-    top: 50%;
-
-    width: clamp(420px, 54vw, 980px);
-    aspect-ratio: 1;
-
-    border:
-        1px solid rgba(53, 231, 255, 0.05);
-
-    border-radius: 50%;
-
-    box-shadow:
-        inset 0 0 60px rgba(53, 231, 255, 0.02),
-        0 0 60px rgba(53, 231, 255, 0.015);
-
-    opacity: 0.5;
-
-    transform:
-        translate(-50%, -50%) scale(1);
-}
-
-
-@keyframes mission-control-atmosphere-breathe {
-
-    0%,
-    100% {
-        opacity: 0.4;
-    }
-
-    50% {
-        opacity: 0.68;
-    }
+/* .mission-control__feature's own small inset margin (below) is
+   normally invisible — it blends into this element's transparent
+   background, which lets the dark shell behind it show through.
+   Filling this element's own background with the same tone as
+   Ultron's own page (--ultron-page-bg in ultron.css) closes that gap
+   instead of leaving it a mismatched color. */
+.mission-control[data-ultron-active="true"] {
+    background: #5c5c5c;
 }
 
 
@@ -190,181 +109,6 @@
 }
 
 
-/* Projection atmosphere */
-.mission-control__projection {
-    position: absolute;
-    z-index: 1;
-
-    inset: 0;
-
-    overflow: hidden;
-
-    opacity: 0;
-
-    pointer-events: none;
-
-    transition:
-        opacity 500ms ease;
-}
-
-
-/* Activate projection atmosphere */
-.mission-control--feature-active .mission-control__projection {
-    opacity: 1;
-}
-
-
-/* Fine holographic grid */
-.mission-control__projection-grid {
-    position: absolute;
-
-    inset: 7% 5%;
-
-    background-image:
-        linear-gradient(rgba(53, 231, 255, 0.045) 1px,
-            transparent 1px),
-        linear-gradient(90deg,
-            rgba(53, 231, 255, 0.045) 1px,
-            transparent 1px);
-
-    background-size:
-        42px 42px;
-
-    opacity: 0;
-
-    transform:
-        perspective(900px) rotateX(62deg) scale(0.88) translateY(80px);
-
-    transform-origin:
-        center bottom;
-
-    mask-image:
-        radial-gradient(ellipse at center,
-            #000 12%,
-            transparent 76%);
-
-    -webkit-mask-image:
-        radial-gradient(ellipse at center,
-            #000 12%,
-            transparent 76%);
-
-    transition:
-        opacity 650ms ease 100ms,
-        transform 1000ms cubic-bezier(0.22, 1, 0.36, 1) 100ms;
-}
-
-
-/* Reveal projection grid */
-.mission-control--feature-active .mission-control__projection-grid {
-    opacity: 0.7;
-
-    transform:
-        perspective(900px) rotateX(62deg) scale(1) translateY(18px);
-}
-
-
-/* Projection bloom behind the feature */
-.mission-control__projection-glow {
-    position: absolute;
-
-    left: 50%;
-    top: 50%;
-
-    width: 76%;
-    height: 74%;
-
-    border-radius: 50%;
-
-    background:
-        radial-gradient(ellipse,
-            rgba(53, 231, 255, 0.1) 0%,
-            rgba(53, 231, 255, 0.035) 38%,
-            transparent 72%);
-
-    filter:
-        blur(32px);
-
-    opacity: 0;
-
-    transform:
-        translate(-50%, -50%) scale(0.55);
-
-    transition:
-        opacity 700ms ease 160ms,
-        transform 1100ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
-}
-
-
-/* Expand projection bloom */
-.mission-control--feature-active .mission-control__projection-glow {
-    opacity: 1;
-
-    transform:
-        translate(-50%, -50%) scale(1);
-}
-
-
-/* Horizontal holographic scan line */
-.mission-control__projection-scan {
-    position: absolute;
-    z-index: 4;
-
-    top: 5%;
-    bottom: 5%;
-    left: 4%;
-
-    width: 2px;
-
-    background:
-        linear-gradient(180deg,
-            transparent,
-            rgba(53, 231, 255, 0.22),
-            rgba(207, 252, 255, 0.95),
-            rgba(53, 231, 255, 0.22),
-            transparent);
-
-    box-shadow:
-        0 0 10px rgba(53, 231, 255, 0.6),
-        0 0 28px rgba(53, 231, 255, 0.22);
-
-    opacity: 0;
-
-    pointer-events: none;
-}
-
-
-/* Run one scan while a feature opens */
-.mission-control--feature-active .mission-control__projection-scan {
-    animation:
-        mission-control-feature-scan 1150ms cubic-bezier(0.22, 1, 0.36, 1) 260ms 1 both;
-}
-
-
-@keyframes mission-control-feature-scan {
-    0% {
-        opacity: 0;
-
-        transform:
-            translateX(0);
-    }
-
-    12% {
-        opacity: 0.9;
-    }
-
-    82% {
-        opacity: 0.55;
-    }
-
-    100% {
-        opacity: 0;
-
-        transform:
-            translateX(88vw);
-    }
-}
-
-
 /* Reactor positioning layer */
 .mission-control__reactor-layer {
     position: absolute;
@@ -379,51 +123,74 @@
 }
 
 
-/* Reactor wrapper — always at full presence; Mission Control never
-   renders in a dimmed idle state anymore */
+/* Reactor wrapper — same size as the idle screen's own core (shared
+   --reactor-size) so waking never visibly resizes it */
 .mission-control__reactor {
+    width: var(--reactor-size);
+    aspect-ratio: 1;
+
     pointer-events: none;
 
     transform:
         translate3d(0, 0, 0) scale(1);
 
-    filter:
-        brightness(1) saturate(1) drop-shadow(0 0 22px rgba(53, 231, 255, 0.22));
-
     transition:
         transform 850ms cubic-bezier(0.22, 1, 0.36, 1),
-        filter 650ms ease,
         opacity 500ms ease;
 }
 
 
-/* Dock reactor when a feature is active */
+/* Dock reactor when a feature is active — scaled down so the much
+   larger awake-state core doesn't swallow the feature content beside it */
 .mission-control--feature-active .mission-control__reactor {
     transform:
         translate3d(clamp(430px, 40vw, 760px),
             0,
-            0) scale(1);
-
-    filter:
-        brightness(1) saturate(1) drop-shadow(0 0 22px rgba(53, 231, 255, 0.22));
+            0) scale(0.4);
 }
 
 
 /* Dock the reactor higher and smaller for feature panels whose content
    spans the full width beneath it (e.g. the telemetry dashboard's
-   Containers/Recent Activity panels) — keeps the core inside the gap
-   below the status bar instead of overlapping that content. The gap
-   itself sits at a roughly fixed distance from the top of the screen
-   regardless of viewport height (it's sized by the dashboard's own
-   header and card row, not by viewport height), so the target is
-   expressed as a constant offset from center rather than a vh
-   percentage — otherwise taller viewports undershoot the needed lift
-   and shorter ones overshoot it. */
+   Containers/Recent Activity panels) — keeps the core AND its status
+   text inside the gap below the status bar instead of overlapping that
+   content. The gap itself sits at a roughly fixed distance from the
+   top of the screen regardless of viewport height (it's sized by the
+   dashboard's own header and card row, not by viewport height), so the
+   target is expressed as a constant offset from center rather than a
+   vh percentage — otherwise taller viewports undershoot the needed
+   lift and shorter ones overshoot it. The offset is calibrated to the
+   core's own center, sitting above the status text below it, so both
+   fit together rather than just the core alone. */
+/* The telemetry dashboard now draws its own core inside the scrolling
+   page (TelemetryDashboard's reactor slot), so the floating one fades
+   out while docking toward that spot instead of hovering over the
+   content and staying fixed as the page scrolls. */
 .mission-control--reactor-compact.mission-control--feature-active .mission-control__reactor {
+    opacity: 0;
+
     transform:
-        translate3d(clamp(430px, 40vw, 760px),
-            calc(220px - 50vh),
-            0) scale(0.8);
+        translate3d(clamp(370px, 34vw, 680px),
+            calc(128px - 50vh),
+            0) scale(0.26);
+}
+
+
+/* Features whose content needs the full width AND height (e.g. Ultron)
+   hide the core entirely — it fades out while sliding down and away
+   below the content, and fades back in on returning to JARVIS */
+.mission-control--reactor-below.mission-control--feature-active .mission-control__reactor {
+    opacity: 0;
+
+    transform:
+        translate3d(0,
+            clamp(240px, 33vh, 360px),
+            0) scale(0.24);
+}
+
+
+.mission-control--reactor-below .reactor-v2__status {
+    margin-top: 14px;
 }
 
 
@@ -551,13 +318,37 @@
 }
 
 
+/* While Ultron is open, the Close Ultron button takes Ultron's own
+   silver button look (same as .ultron-library__new in ultron.css)
+   instead of the dark cyan JARVIS style */
+.mission-control[data-ultron-active="true"] .mission-control__action-button {
+    padding: 10px 18px;
+
+    border: var(--ultron-border-strong);
+    border-radius: var(--radius-medium);
+
+    background: var(--ultron-panel);
+    color: var(--ultron-accent-bright);
+
+    font-family: var(--font-monospace);
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+}
+
+.mission-control[data-ultron-active="true"] .mission-control__action-button:hover:not(:disabled) {
+    background: var(--ultron-panel-hover);
+    box-shadow: var(--ultron-glow-medium);
+}
+
+
 /* Tablet layout */
 @media (max-width: 1100px) {
     .mission-control--feature-active .mission-control__reactor {
         transform:
             translate3d(clamp(300px, 34vw, 500px),
                 0,
-                0) scale(0.92);
+                0) scale(0.36);
     }
 }
 
@@ -573,7 +364,7 @@
         transform:
             translate3d(0,
                 clamp(150px, 20vh, 220px),
-                0) scale(0.82);
+                0) scale(0.32);
     }
 
     .mission-control__controls {
@@ -586,13 +377,7 @@
 /* Reduce motion when requested */
 @media (prefers-reduced-motion: reduce) {
 
-    .mission-control__atmosphere,
-    .mission-control__ambient-glow,
-    .mission-control__ambient-ring,
     .mission-control__feature,
-    .mission-control__projection-grid,
-    .mission-control__projection-glow,
-    .mission-control__projection-scan,
     .mission-control__reactor,
     .mission-control__overlay-layer,
     .mission-control__controls {

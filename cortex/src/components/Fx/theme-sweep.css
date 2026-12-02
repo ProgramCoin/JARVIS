@@ -1,0 +1,65 @@
+/* Full-screen mode-switch sweep (ThemeSweep.tsx): a soft diagonal band
+   of the incoming theme's colour that crosses the screen once */
+.theme-sweep {
+    position: absolute;
+    inset: 0;
+    z-index: 120;
+
+    pointer-events: none;
+
+    background-repeat: no-repeat;
+    background-size: 60% 100%;
+    background-position: -150% 0;
+
+    mix-blend-mode: screen;
+
+    animation: theme-sweep-cross 850ms cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.theme-sweep--ultron {
+    background-image: linear-gradient(
+        100deg,
+        transparent 0%,
+        rgba(201, 204, 211, 0.18) 30%,
+        rgba(255, 140, 9, 0.42) 50%,
+        rgba(201, 204, 211, 0.18) 70%,
+        transparent 100%
+    );
+}
+
+.theme-sweep--jarvis {
+    background-image: linear-gradient(
+        100deg,
+        transparent 0%,
+        rgba(53, 231, 255, 0.14) 30%,
+        rgba(140, 244, 255, 0.4) 50%,
+        rgba(53, 231, 255, 0.14) 70%,
+        transparent 100%
+    );
+}
+
+@keyframes theme-sweep-cross {
+    0% {
+        background-position: -150% 0;
+        opacity: 0;
+    }
+
+    15% {
+        opacity: 1;
+    }
+
+    85% {
+        opacity: 1;
+    }
+
+    100% {
+        background-position: 250% 0;
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-sweep {
+        animation-duration: 1ms;
+    }
+}

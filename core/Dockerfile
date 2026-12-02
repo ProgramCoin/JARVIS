@@ -12,6 +12,9 @@ RUN pip install --no-cache-dir --upgrade pip \
 
 COPY app ./app
 COPY intelligence ./intelligence
+COPY ultron ./ultron
+COPY holograms ./holograms
+COPY spotify ./spotify
 
 EXPOSE 8000
 

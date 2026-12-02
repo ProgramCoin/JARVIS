@@ -3,13 +3,14 @@ import asyncio
 import json
 import logging
 from collections.abc import AsyncGenerator
+from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 
 
 # FastAPI imports
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 
 
 # Map API imports
@@ -22,12 +23,32 @@ from intelligence.news.routes import (
 )
 
 
+# Ultron deep-research API imports
+from ultron.routes import router as ultron_router
+from ultron.storage import init_schema as init_ultron_schema
+from ultron.storage import recover_interrupted_jobs as recover_ultron_jobs
+
+
+# Holograms text-to-3D API imports
+from holograms.routes import router as holograms_router
+from holograms.storage import init_schema as init_holograms_schema
+from holograms.storage import recover_interrupted as recover_holograms
+from holograms.generator_routes import router as hologram_generator_router
+
+
+# Spotify now-playing/playback-control API imports
+from spotify.routes import router as spotify_router
+
+
 # Data validation imports
 from pydantic import BaseModel, Field
 
 
 # JARVIS AI logic
 from app.llm import ask_jarvis
+
+# JARVIS voice output
+from app.voice import synthesize_speech
 
 
 # System telemetry
@@ -43,6 +64,12 @@ from app.telemetry import (
 from app.latency import llm_latency
 from app.log_buffer import install_log_buffer
 
+# Live event stream (replaces most of Cortex's polling) and the monitor
+# that feeds it
+from app import events, personal_store
+from app.activity import start_activity_monitor
+from app.personal_routes import router as personal_router
+
 
 # Start background telemetry collection alongside the application
 @asynccontextmanager
@@ -50,7 +77,20 @@ async def lifespan(
     app: FastAPI,
 ):
     install_log_buffer()
+    init_ultron_schema()
+    init_holograms_schema()
+    personal_store.init_schema()
+
+    # Anything still marked running was cut off by the restart — settle
+    # it so the UI stops waiting and the work can be resumed
+    now = datetime.now(timezone.utc).isoformat()
+    recovered = recover_ultron_jobs(now) + recover_holograms(now)
+
+    if recovered:
+        logger.warning("Recovered %d job(s) interrupted by a restart.", recovered)
+
     start_background_refresh()
+    start_activity_monitor()
 
     yield
 
@@ -79,6 +119,26 @@ app.include_router(
     telemetry_router,
 )
 
+app.include_router(
+    ultron_router,
+)
+
+app.include_router(
+    holograms_router,
+)
+
+app.include_router(
+    spotify_router,
+)
+
+app.include_router(
+    hologram_generator_router,
+)
+
+app.include_router(
+    personal_router,
+)
+
 logger = logging.getLogger(__name__)
 
 
@@ -89,6 +149,12 @@ app.add_middleware(
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ],
+    # Cortex opened from another device on the home network (a phone at
+    # http://192.168.x.x:5173) — private-network addresses only
+    allow_origin_regex=(
+        r"https?://(localhost|127\.0\.0\.1|10(\.\d+){3}|192\.168(\.\d+){2}"
+        r"|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|[\w-]+\.local)(:\d+)?"
+    ),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -106,6 +172,14 @@ class ChatRequest(BaseModel):
 # Define the response format for normal chat requests
 class ChatResponse(BaseModel):
     response: str
+
+
+# Define the request format for voice-output requests
+class SpeakRequest(BaseModel):
+    text: str = Field(
+        min_length=1,
+        max_length=10_000,
+    )
 
 
 # Format data using the Server-Sent Events protocol
@@ -126,6 +200,22 @@ async def root() -> dict[str, str]:
         "status": "online",
         "message": "Core systems operational.",
     }
+
+
+# One Server-Sent Events stream with everything Cortex used to poll for:
+# telemetry snapshots, running background tasks, and notifications when
+# work finishes (see app/events.py and app/activity.py). An open stream
+# also tells Cortex the Core is online.
+@app.get("/events")
+async def event_stream() -> StreamingResponse:
+    return StreamingResponse(
+        events.stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 # Provide a health check for Cortex and Docker
@@ -189,6 +279,46 @@ async def chat(request: ChatRequest) -> ChatResponse:
         raise HTTPException(
             status_code=503,
             detail=f"JARVIS could not generate a response: {error}",
+        ) from error
+
+
+# Render text as speech in JARVIS's cloned voice
+@app.post("/voice/speak")
+async def speak(request: SpeakRequest) -> Response:
+    # Clean the incoming text
+    text = request.text.strip()
+
+    # Reject requests that contain only spaces
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="Text cannot be empty.",
+        )
+
+    try:
+        audio_bytes = await synthesize_speech(text)
+
+        logger.info(
+            "Synthesized speech for %d chars (%d bytes of audio).",
+            len(text),
+            len(audio_bytes),
+        )
+
+        return Response(
+            content=audio_bytes,
+            media_type="audio/wav",
+        )
+
+    except Exception as error:
+        # Return a useful API error when speech synthesis fails
+        logger.error(
+            "Speech synthesis failed: %s",
+            error,
+        )
+
+        raise HTTPException(
+            status_code=503,
+            detail=f"JARVIS could not synthesize speech: {error}",
         ) from error
 
 

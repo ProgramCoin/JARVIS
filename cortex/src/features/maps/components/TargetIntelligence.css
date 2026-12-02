@@ -12,6 +12,28 @@
     translate: 0 -10px;
 
     overflow: hidden;
+
+    /* Complete override of maps.css's opacity/transform transition —
+       this file loads after it, so this is the transition that
+       actually applies; max-height is added here so the collapsed
+       state (below) can shrink the whole panel smoothly instead of
+       just emptying out its interior within a fixed-height frame */
+    transition:
+        opacity 280ms ease,
+        transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        max-height 320ms ease;
+}
+
+
+/* Collapsed: shrink the whole panel down to just its header instead of
+   leaving a tall empty frame behind the now-hidden body */
+.jarvis-map__intel--collapsed {
+    max-height: 72px;
+
+    transition:
+        opacity 280ms ease,
+        transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        max-height 260ms ease;
 }
 
 
@@ -773,7 +795,9 @@
 @media (prefers-reduced-motion: reduce) {
 
     .jarvis-map__loading-dot,
-    .jarvis-map__report {
+    .jarvis-map__report,
+    .jarvis-map__intel,
+    .jarvis-map__intel--collapsed {
         animation: none;
         transition: none;
     }

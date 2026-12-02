@@ -85,11 +85,14 @@
 }
 
 
-/* Map rendering canvas */
+/* Map rendering canvas — crosshair hints that clicking identifies a
+   location; MapLibre still overrides this with its own grab/grabbing
+   cursor while actively panning */
 .jarvis-map__canvas .maplibregl-canvas {
     display: block;
 
     outline: none;
+    cursor: crosshair;
 
     backface-visibility:
         hidden;
@@ -1159,10 +1162,13 @@
 }
 
 
+/* left/top are set inline via JS to the target's projected screen
+   position, tracking it as the camera flies in — the transform below
+   just centers the reticle on that point and drives the lock animation */
 .jarvis-map__reticle {
     position: absolute;
-    left: 50%;
-    top: 50%;
+    left: 0;
+    top: 0;
     z-index: 10;
     width: 190px;
     height: 190px;
@@ -1263,8 +1269,7 @@
 
 .jarvis-map--targeting .jarvis-map__reticle {
     animation:
-        jarvis-reticle-lock 1.65s cubic-bezier(0.2, 0.75, 0.2, 1) both,
-        jarvis-reticle-spin 5s linear infinite;
+        jarvis-reticle-lock 1.65s cubic-bezier(0.2, 0.75, 0.2, 1) both;
 }
 
 
@@ -1280,31 +1285,10 @@
 }
 
 
-.jarvis-map__marker-orbit,
 .jarvis-map__marker-crosshair,
 .jarvis-map__marker-ring,
 .jarvis-map__marker-core {
     position: absolute;
-}
-
-
-.jarvis-map__marker-orbit {
-    border-radius: 50%;
-    border: 1px solid rgba(73, 237, 255, 0.44);
-}
-
-
-.jarvis-map__marker-orbit--outer {
-    inset: 0;
-    border-style: dashed;
-    animation: jarvis-marker-orbit 7s linear infinite;
-}
-
-
-.jarvis-map__marker-orbit--inner {
-    inset: 10px;
-    border-color: rgba(153, 249, 255, 0.64);
-    animation: jarvis-marker-orbit 4s linear infinite reverse;
 }
 
 
@@ -1429,17 +1413,6 @@
 }
 
 
-@keyframes jarvis-reticle-spin {
-    from {
-        rotate: 0deg;
-    }
-
-    to {
-        rotate: 360deg;
-    }
-}
-
-
 @keyframes jarvis-targeting-status {
 
     0%,
@@ -1457,17 +1430,6 @@
     100% {
         opacity: 0;
         transform: translate(-50%, -5px);
-    }
-}
-
-
-@keyframes jarvis-marker-orbit {
-    from {
-        transform: rotate(0deg);
-    }
-
-    to {
-        transform: rotate(360deg);
     }
 }
 
@@ -1501,8 +1463,7 @@
     .map-controls__status--active>span,
     .jarvis-map--targeting .jarvis-map__targeting-flash,
     .jarvis-map--targeting .jarvis-map__reticle,
-    .jarvis-map--targeting .jarvis-map__targeting-status,
-    .jarvis-map__marker-orbit {
+    .jarvis-map--targeting .jarvis-map__targeting-status {
         animation: none;
     }
 
@@ -1757,14 +1718,70 @@
     padding-bottom: 10px;
     margin-bottom: 12px;
     border-bottom: 1px solid rgba(53, 231, 255, 0.14);
+
+    cursor: pointer;
+    user-select: none;
+
+    transition: opacity 160ms ease;
+}
+
+.jarvis-map__intel-header:hover {
+    opacity: 0.82;
 }
 
 .jarvis-map__intel-header span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
     color: rgba(196, 248, 255, 0.66);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.2em;
     text-transform: uppercase;
+}
+
+.jarvis-map__intel-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 10px;
+
+    color: rgba(80, 235, 255, 0.9);
+    font-size: 10px;
+}
+
+/* Collapsible panel body */
+/* Flex column (not just a plain wrapper) so target-identity/briefing/feed
+   keep behaving exactly as they did as direct children of the
+   .jarvis-map__intel flex container — in particular .jarvis-map__feed's
+   own flex:1 1 auto/min-height:0 (TargetIntelligence.css) depend on
+   their immediate parent being a flex context to grow and become
+   internally scrollable at all */
+.jarvis-map__intel-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+
+    max-height: 2000px;
+    overflow: hidden;
+
+    opacity: 1;
+
+    transition:
+        max-height 320ms ease,
+        opacity 220ms ease;
+}
+
+.jarvis-map__intel--collapsed .jarvis-map__intel-body {
+    max-height: 0;
+
+    opacity: 0;
+
+    transition:
+        max-height 260ms ease,
+        opacity 140ms ease;
 }
 
 .jarvis-map__intel-state {
@@ -1876,7 +1893,9 @@
 @media (prefers-reduced-motion: reduce) {
 
     .jarvis-map__intel,
-    .jarvis-map__intel-state::before {
+    .jarvis-map__intel-state::before,
+    .jarvis-map__intel-body,
+    .jarvis-map__intel-header {
         animation: none;
         transition: none;
     }

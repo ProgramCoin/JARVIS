@@ -1,0 +1,218 @@
+/* Persistent bottom navigation bar — fills jarvis-shell's 3rd grid row */
+.bottom-nav {
+    position: relative;
+    z-index: 50;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(20px, 4vw, 56px);
+
+    height: 100%;
+    padding: 0 var(--space-5) 10px;
+
+    background: var(--atmosphere-panel-bg);
+    backdrop-filter: blur(var(--atmosphere-panel-blur));
+    -webkit-backdrop-filter: blur(var(--atmosphere-panel-blur));
+
+    border-top: var(--border-thin);
+    box-shadow: var(--atmosphere-panel-edge-glow);
+
+    transition:
+        background 0.5s ease,
+        box-shadow 0.5s ease;
+}
+
+
+/* Theme while Ultron is the active feature — matches Ultron's own
+   page palette (ultron.css) and the same-state status-bar.css rules,
+   so the whole shell reads as one page. Values are duplicated rather
+   than pulled in via var(--ultron-*) tokens for the same load-order
+   reason noted in status-bar.css. */
+.bottom-nav[data-ultron-active="true"] {
+    background: #4a4a47;
+    border-top-color: rgba(16, 22, 29, 0.14);
+    box-shadow: 0 -2px 10px rgba(16, 22, 29, 0.1);
+}
+
+.bottom-nav[data-ultron-active="true"] .bottom-nav__item {
+    color: #ff8c09;
+}
+
+.bottom-nav[data-ultron-active="true"] .bottom-nav__item:hover:not(:disabled),
+.bottom-nav[data-ultron-active="true"] .bottom-nav__item--active {
+    color: #ff8c09;
+}
+
+/* Border/background/shadow are already stripped on the base rule
+   below — only the default-icon tint still needs to change color
+   here to stay legible against Ultron's dark footer. */
+.bottom-nav[data-ultron-active="true"] .bottom-nav__item--home {
+    color: #ff8c09;
+}
+
+
+.bottom-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    padding: 6px 4px;
+
+    border: none;
+    background: none;
+    color: var(--color-text-secondary);
+
+    transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.bottom-nav__item:hover:not(:disabled),
+.bottom-nav__item--active {
+    color: var(--color-cyan-bright);
+}
+
+.bottom-nav__icon {
+    display: flex;
+}
+
+/* Home's icon is a small stack of crossfading layers rather than a
+   single glyph — sized a good bit past the default 26px icon so the
+   swapped-in artwork (Ultron's logo / the Jarvis core) reads clearly
+   rather than looking cramped. The logo images themselves are sized
+   independently (see below) and are allowed to overflow this box
+   slightly, so this stays the button's own footprint rather than
+   growing with them. */
+.bottom-nav__icon--home {
+    position: relative;
+
+    width: 38px;
+    height: 38px;
+}
+
+.bottom-nav__icon-layer {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    opacity: 0;
+
+    transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.bottom-nav__icon-layer--default {
+    opacity: 1;
+}
+
+/* Sized well past the icon box itself (38px, scaled up to 49px, then
+   10% more to 54px, then another 10% to 59px) — the layer's
+   flex-centering keeps them centered on the button as they overflow
+   it slightly, so the logos read bigger without growing the button's
+   own footprint (see .bottom-nav__icon--home above).
+
+   A dedicated dark backdrop, independent of whatever color the
+   button itself currently is (it flips light/dark between Jarvis and
+   Ultron mode — see the [data-ultron-active] rules below) — both
+   logos are transparent-background art that assumes a dark chamber
+   behind them, matching the same dark hub every other JARVIS/Ultron
+   badge in the app uses (see liquid-core.css's own hub fill). Without
+   this, the Jarvis logo specifically goes nearly invisible once the
+   button turns light in Ultron mode. */
+.bottom-nav__icon-layer--ultron img,
+.bottom-nav__icon-layer--jarvis-core img {
+    flex-shrink: 0;
+
+    width: 59px;
+    height: 59px;
+    border-radius: 50%;
+    object-fit: cover;
+
+    background: rgba(4, 20, 32, 0.97);
+}
+
+/* Hovering/focusing Home from Jarvis mode reveals Ultron's logo in
+   place of the plain home glyph; from the Ultron page (data-ultron-
+   active, set on the whole bar) it reveals the Jarvis core instead —
+   each rule only lights up its own layer, so exactly one is ever
+   visible at a time */
+.bottom-nav:not([data-ultron-active="true"]) .bottom-nav__item--home:hover .bottom-nav__icon-layer--default,
+.bottom-nav:not([data-ultron-active="true"]) .bottom-nav__item--home:focus-visible .bottom-nav__icon-layer--default {
+    opacity: 0;
+}
+
+.bottom-nav:not([data-ultron-active="true"]) .bottom-nav__item--home:hover .bottom-nav__icon-layer--ultron,
+.bottom-nav:not([data-ultron-active="true"]) .bottom-nav__item--home:focus-visible .bottom-nav__icon-layer--ultron {
+    opacity: 1;
+}
+
+.bottom-nav[data-ultron-active="true"] .bottom-nav__item--home:hover .bottom-nav__icon-layer--default,
+.bottom-nav[data-ultron-active="true"] .bottom-nav__item--home:focus-visible .bottom-nav__icon-layer--default {
+    opacity: 0;
+}
+
+.bottom-nav[data-ultron-active="true"] .bottom-nav__item--home:hover .bottom-nav__icon-layer--jarvis-core,
+.bottom-nav[data-ultron-active="true"] .bottom-nav__item--home:focus-visible .bottom-nav__icon-layer--jarvis-core {
+    opacity: 1;
+}
+
+.bottom-nav__label {
+    font-family: var(--font-monospace);
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+
+/* Elevated, enlarged center Home button — transparent, no border or
+   shadow of its own, so nothing shows but whichever icon layer is
+   currently visible (the default home glyph, or the Ultron/Jarvis
+   logo on hover — see the icon layers above) */
+.bottom-nav__item--home {
+    margin-top: -18px;
+    padding: 12px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: none;
+    color: var(--color-cyan-bright);
+}
+
+.bottom-nav__item--home .bottom-nav__label {
+    display: none;
+}
+
+
+/* Files/Media — no feature behind them yet */
+.bottom-nav__item--placeholder {
+    opacity: 0.35;
+}
+
+
+/* Icon-only on narrow phones — 7 labeled items don't fit comfortably */
+@media (max-width: 480px) {
+    .bottom-nav {
+        gap: clamp(10px, 5vw, 20px);
+        padding: 0 var(--space-3) 8px;
+    }
+
+    .bottom-nav__label {
+        display: none;
+    }
+
+    .bottom-nav__item--home {
+        margin-top: -14px;
+        padding: 10px;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .bottom-nav__item,
+    .bottom-nav__icon-layer {
+        transition: none;
+    }
+}

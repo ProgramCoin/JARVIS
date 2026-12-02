@@ -15,6 +15,7 @@
     --color-success: #55ffb2;
     --color-warning: #ffd66b;
     --color-danger: #ff6577;
+    --color-ultron: #c9ccd3;
 
     --color-text: #d9f4fa;
     --color-text-secondary: #9fc6d0;
@@ -36,8 +37,13 @@
 
 
     /* JARVIS sizing system */
-    --status-bar-height: 72px;
+    --status-bar-height: 84px;
     --command-bar-height: 96px;
+
+    /* Aliased to the status bar's height (not an independent literal)
+       so the reactor's vertical-centering math — which assumes the top
+       and bottom chrome are equal — stays correct by construction */
+    --bottom-nav-height: var(--status-bar-height);
 
     --panel-min-width: 260px;
     --panel-max-width: 360px;
@@ -74,6 +80,9 @@
     --glow-danger:
         0 0 12px rgba(255, 101, 119, 0.45);
 
+    --glow-ultron:
+        0 0 14px rgba(201, 204, 211, 0.4);
+
 
     /* JARVIS animation timing */
     --duration-fast: 160ms;
@@ -93,11 +102,50 @@
         Arial,
         sans-serif;
 
+    /* Technical display face for HUD headings and labels */
+    --font-display:
+        "Chakra Petch",
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+
     --font-monospace:
         "JetBrains Mono",
         "Cascadia Code",
         Consolas,
         monospace;
+
+
+    /* Atmosphere palette — additive, used only by the Atmosphere
+       background system and the HUD glass pass. Existing --color-*
+       tokens above are untouched so no existing feature's look
+       changes; kept deliberately separate rather than repointing them. */
+    --atmosphere-primary: #5fd9ff;
+    --atmosphere-secondary: #1cb7ff;
+    --atmosphere-glow: #6fe8ff;
+    --atmosphere-accent: #9defff;
+
+    --atmosphere-primary-rgb: 95, 217, 255;
+    --atmosphere-secondary-rgb: 28, 183, 255;
+    --atmosphere-glow-rgb: 111, 232, 255;
+    --atmosphere-accent-rgb: 157, 239, 255;
+
+    --atmosphere-bg-0: #02060b;
+    --atmosphere-bg-1: #040a12;
+    --atmosphere-bg-2: #07111b;
+
+    /* HUD glass — consumed in the Atmosphere Phase 8 panel pass */
+    --atmosphere-panel-bg: rgba(4, 14, 24, 0.55);
+    --atmosphere-panel-border: rgba(111, 232, 255, 0.28);
+    --atmosphere-panel-blur: 18px;
+
+    --atmosphere-panel-edge-glow:
+        0 0 22px rgba(95, 217, 255, 0.18);
+
+    --atmosphere-panel-reflection:
+        linear-gradient(180deg,
+            rgba(157, 239, 255, 0.1),
+            transparent 40%);
 }
 
 

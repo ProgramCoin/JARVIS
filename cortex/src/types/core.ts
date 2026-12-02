@@ -10,7 +10,12 @@ export type CoreHealth = {
 export type SystemStats = {
     cpuPercent: number;
     memoryPercent: number;
+
+    // Discrete GPU ("GPU 1")
     gpuPercent: number | null;
+
+    // Integrated GPU ("GPU 0", e.g. Intel UHD Graphics)
+    gpu0Percent: number | null;
 };
 
 
@@ -63,10 +68,30 @@ export type TelemetrySnapshot = {
     networkUploadBytesPerSec: number;
     networkDownloadBytesPerSec: number;
 
+    // Discrete GPU ("GPU 1"), read directly via NVML
     gpuPercent: number | null;
     gpuTemperatureCelsius: number | null;
     gpuMemoryUsedBytes: number | null;
     gpuMemoryTotalBytes: number | null;
+
+    // Integrated GPU ("GPU 0", e.g. Intel UHD Graphics) — only
+    // available while the native host helper is running
+    gpu0Percent: number | null;
+    gpu0MemoryUsedBytes: number | null;
+    gpu0MemoryTotalBytes: number | null;
+
+    // Component names — shown only in the telemetry dashboard's
+    // Performance tab. Host-sourced ones are null whenever the native
+    // helper isn't running.
+    cpuName: string | null;
+    memoryType: string | null;
+    memorySpeedMts: number | null;
+    diskName: string | null;
+    diskMediaType: string | null;
+    diskBusType: string | null;
+    networkAdapterName: string | null;
+    gpu0Name: string | null;
+    gpuName: string | null;
 
     internetAvailable: boolean | null;
     internetLatencyMs: number | null;
@@ -118,33 +143,3 @@ export type JarvisStreamEvent =
         type: "stream_error";
         message: string;
     };
-
-
-// Identifies who created a conversation message
-export type MessageRole = "user" | "jarvis";
-
-
-// One message displayed in the conversation panel
-export type ConversationMessage = {
-    id: string;
-    role: MessageRole;
-    content: string;
-    createdAt: string;
-    isStreaming?: boolean;
-};
-
-
-// Possible activity timeline states
-export type ActivityStatus =
-    | "active"
-    | "complete"
-    | "error";
-
-
-// One event displayed in the activity timeline
-export type ActivityItem = {
-    id: string;
-    label: string;
-    status: ActivityStatus;
-    createdAt: string;
-};

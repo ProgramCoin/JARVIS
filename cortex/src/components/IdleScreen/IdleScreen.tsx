@@ -175,8 +175,18 @@ export function IdleScreen({
     ]);
 
 
-    /* Wake through Space or Enter */
+    /* Wake through Space or Enter. Guarded on isDismissed because this
+       component never unmounts (see the class comment on
+       IdleScreenProps) — without that guard, this listener stays live
+       for the rest of the app's life and calls preventDefault() on
+       every single Enter/Space press anywhere, forever, which
+       silently breaks Enter/Space-key activation of every button in
+       Mission Control once you've woken up once. */
     useEffect(() => {
+        if (isDismissed) {
+            return;
+        }
+
         function handleKeyDown(
             event: KeyboardEvent,
         ): void {
@@ -216,6 +226,7 @@ export function IdleScreen({
         };
     }, [
         beginWake,
+        isDismissed,
     ]);
 
 
@@ -235,20 +246,6 @@ export function IdleScreen({
             aria-label="JARVIS idle interface"
             aria-hidden={isDismissed}
         >
-            {/* Invisible while idle; illuminates during wake */}
-            <div
-                className="idle-screen__edge-glow"
-                aria-hidden="true"
-            />
-
-
-            {/* Very faint light local to the reactor */}
-            <div
-                className="idle-screen__atmosphere"
-                aria-hidden="true"
-            />
-
-
             {/* Central idle composition */}
             <section className="idle-screen__cluster">
                 <IdleReactor

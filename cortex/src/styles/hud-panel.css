@@ -1,0 +1,135 @@
+/* Shared dashboard-panel shell — used by every left/right panel card
+   (Chat, Spotify, System Status, Active Processes, System Log, Network
+   Status) so they all read as one consistent HUD glass language */
+.hud-panel {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+
+    border: var(--border-thin);
+    border-radius: var(--radius-small);
+
+    background:
+        var(--atmosphere-panel-reflection),
+        linear-gradient(180deg,
+            rgba(5, 20, 32, 0.88),
+            rgba(2, 10, 18, 0.76));
+
+    box-shadow:
+        inset 0 0 30px rgba(53, 231, 255, 0.035),
+        0 0 24px rgba(0, 180, 255, 0.05);
+
+    backdrop-filter: blur(12px);
+}
+
+
+/* Decorative illuminated line above each panel */
+.hud-panel::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 72px;
+    height: 2px;
+
+    background: var(--color-cyan);
+
+    box-shadow: var(--glow-small);
+
+    content: "";
+}
+
+
+/* Shared panel heading */
+.hud-panel__header {
+    flex: 0 0 auto;
+
+    padding:
+        var(--space-4) var(--space-5);
+
+    border-bottom: var(--border-thin);
+
+    background:
+        rgba(4, 20, 33, 0.38);
+}
+
+
+/* Small panel category */
+.hud-panel__eyebrow {
+    display: block;
+
+    margin-bottom: var(--space-1);
+
+    color: var(--color-text-muted);
+
+    font-size: 0.62rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+
+/* Main panel heading */
+.hud-panel__title {
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+
+/* Empty panel message */
+.hud-panel__empty {
+    margin: auto;
+
+    padding: var(--space-6);
+
+    color: var(--color-text-muted);
+
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    text-align: center;
+}
+
+
+/* Clickable variant — the whole panel opens a fuller view, rather
+   than just a row or an embedded widget within it. Applied to a real
+   <button> (not a <section> with an ARIA role bolted on) so Enter/
+   Space activation and focus handling come for free; this just
+   resets the browser's default button chrome so it reads as a panel,
+   not a button. */
+button.hud-panel--clickable {
+    padding: 0;
+
+    color: inherit;
+    text-align: left;
+
+    transition: background var(--duration-fast) var(--ease-standard);
+}
+
+button.hud-panel--clickable:hover,
+button.hud-panel--clickable:focus-visible {
+    background:
+        var(--atmosphere-panel-reflection),
+        linear-gradient(180deg,
+            rgba(7, 31, 48, 0.92),
+            rgba(3, 16, 28, 0.82));
+}
+
+button.hud-panel--clickable:focus-visible {
+    outline: 2px solid var(--color-cyan-bright);
+    outline-offset: 2px;
+}

@@ -1,0 +1,185 @@
+/* "Now playing" widget, controlling whatever is already playing on the
+   user's own Spotify account — fills its dashboard-panel column slot */
+.spotify-widget {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+
+    border: var(--border-thin);
+    border-radius: var(--radius-medium);
+
+    background:
+        var(--atmosphere-panel-reflection),
+        var(--color-panel);
+    box-shadow: var(--glow-small);
+
+    backdrop-filter: blur(var(--atmosphere-panel-blur));
+    -webkit-backdrop-filter: blur(var(--atmosphere-panel-blur));
+
+    transition:
+        border-color var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+
+.spotify-widget--disconnected,
+.spotify-widget--idle {
+    padding: var(--space-2) var(--space-4);
+}
+
+
+.spotify-widget__connect {
+    border: none;
+    background: none;
+
+    color: var(--color-cyan-bright);
+    font-family: var(--font-monospace);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    cursor: pointer;
+}
+
+.spotify-widget__connect:hover {
+    text-shadow: var(--glow-small);
+}
+
+
+.spotify-widget--idle {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.spotify-widget__idle-label {
+    color: var(--color-text-secondary);
+    font-family: var(--font-monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.spotify-widget__idle-hint {
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+}
+
+
+.spotify-widget__art {
+    flex-shrink: 0;
+
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-small);
+
+    object-fit: cover;
+}
+
+
+.spotify-widget__meta {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.spotify-widget__track {
+    overflow: hidden;
+
+    color: var(--color-text);
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+a.spotify-widget__track:hover {
+    color: var(--color-cyan-bright);
+}
+
+.spotify-widget__artist {
+    overflow: hidden;
+
+    color: var(--color-text-muted);
+    font-size: 0.76rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.spotify-widget__progress {
+    height: 2px;
+    border-radius: 1px;
+
+    background: rgba(53, 231, 255, 0.12);
+
+    overflow: hidden;
+}
+
+.spotify-widget__progress-fill {
+    height: 100%;
+    background: var(--color-cyan-muted);
+}
+
+
+.spotify-widget__controls {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+}
+
+.spotify-widget__control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+    padding: 0;
+
+    border: none;
+    border-radius: 50%;
+
+    background: none;
+    color: var(--color-text-secondary);
+    line-height: 0;
+
+    cursor: pointer;
+
+    transition:
+        color var(--duration-fast) var(--ease-standard),
+        background var(--duration-fast) var(--ease-standard);
+}
+
+.spotify-widget__control:hover:not(:disabled) {
+    background: var(--color-panel-hover);
+    color: var(--color-cyan-bright);
+}
+
+.spotify-widget__control:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.spotify-widget__control--primary {
+    width: 36px;
+    height: 36px;
+
+    border: var(--border-thin);
+
+    color: var(--color-cyan-bright);
+}
+
+
+@media (max-width: 760px) {
+    .spotify-widget__art {
+        width: 40px;
+        height: 40px;
+    }
+}

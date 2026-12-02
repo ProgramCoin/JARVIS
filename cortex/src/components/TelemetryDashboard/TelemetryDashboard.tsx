@@ -1,6 +1,6 @@
 // React state and lifecycle utilities
 import {
-    useEffect,
+    type ReactNode,
     useState,
 } from "react";
 
@@ -14,6 +14,9 @@ import type {
 
 // Component styles
 import "./telemetry-dashboard.css";
+import { AnimatedNumber } from "../Fx/AnimatedNumber";
+import { DecodeText } from "../Fx/DecodeText";
+import { TelemetryHistory } from "./TelemetryHistory";
 
 
 // Byte-size units used when formatting memory, disk, VRAM and network figures
@@ -169,9 +172,11 @@ function MetricBar({
         <div className="telemetry-metric">
             <div className="telemetry-metric__header">
                 <span className="telemetry-metric__label">{label}</span>
-                <span className="telemetry-metric__value">
-                    {formatPercent(value)}
-                </span>
+                <AnimatedNumber
+                    className="telemetry-metric__value"
+                    value={value}
+                    format={formatPercent}
+                />
             </div>
 
             <div className="telemetry-metric__track">
@@ -273,6 +278,7 @@ type PerformanceSample = {
     memoryPercent: number;
     diskPercent: number;
     gpuPercent: number | null;
+    gpu0Percent: number | null;
     networkUploadBytesPerSec: number;
     networkDownloadBytesPerSec: number;
 };
@@ -365,10 +371,11 @@ function PerformanceGraph({
 }
 
 
-// One Task-Manager-style resource row: label, current reading, live
-// history graph and a supporting detail line
+// One Task-Manager-style resource row: label, current reading, the
+// actual hardware name, a live history graph and a supporting detail line
 function PerformanceCard({
     label,
+    name,
     displayValue,
     detail,
     history,
@@ -376,6 +383,7 @@ function PerformanceCard({
     level,
 }: {
     label: string;
+    name?: string | null;
     displayValue: string;
     detail: string;
     history: number[];
@@ -390,6 +398,15 @@ function PerformanceCard({
                     {displayValue}
                 </span>
             </div>
+
+            {name && (
+                <span
+                    className="performance-card__name"
+                    title={name}
+                >
+                    {name}
+                </span>
+            )}
 
             <PerformanceGraph
                 history={history}
@@ -406,40 +423,59 @@ function PerformanceCard({
 // Props accepted by the telemetry dashboard
 type TelemetryDashboardProps = {
     telemetry: TelemetrySnapshot | null;
+
+    // The JARVIS core, drawn in the card grid's last column under the
+    // "Updated" time. It's part of the page content (not Mission
+    // Control's floating reactor layer), so it scrolls with the cards.
+    reactor?: ReactNode;
+
+    // Clicking the core leaves Telemetry and returns to JARVIS's awake
+    // Mission Control view
+    onReactorClick?: () => void;
 };
 
 
 // Full animated system-health dashboard rendered inside Mission Control
 export function TelemetryDashboard({
     telemetry,
+    reactor,
+    onReactorClick,
 }: TelemetryDashboardProps) {
     // Build a rolling client-side history out of each incoming snapshot,
-    // since Core only ever reports the current instant
+    // since Core only ever reports the current instant. Appending to
+    // history is done here, during render, rather than in an effect —
+    // each poll produces a brand-new telemetry object, so comparing
+    // against the last-seen one (tracked in state, not a ref — refs
+    // can't be read/written during render either) is enough to append
+    // exactly once per snapshot while avoiding an extra effect-triggered
+    // render pass (see https://react.dev/learn/you-might-not-need-an-effect).
     const [history, setHistory] = useState<PerformanceSample[]>([]);
 
-    useEffect(() => {
-        if (!telemetry) {
-            return;
-        }
+    const [lastTelemetry, setLastTelemetry] =
+        useState<TelemetrySnapshot | null>(null);
 
-        setHistory((currentHistory) => {
-            const nextHistory = [
-                ...currentHistory,
-                {
-                    cpuPercent: telemetry.cpuPercent,
-                    memoryPercent: telemetry.memoryPercent,
-                    diskPercent: telemetry.diskPercent,
-                    gpuPercent: telemetry.gpuPercent,
-                    networkUploadBytesPerSec: telemetry.networkUploadBytesPerSec,
-                    networkDownloadBytesPerSec: telemetry.networkDownloadBytesPerSec,
-                },
-            ];
+    if (telemetry && telemetry !== lastTelemetry) {
+        setLastTelemetry(telemetry);
 
-            return nextHistory.length > PERFORMANCE_HISTORY_LENGTH
+        const nextHistory = [
+            ...history,
+            {
+                cpuPercent: telemetry.cpuPercent,
+                memoryPercent: telemetry.memoryPercent,
+                diskPercent: telemetry.diskPercent,
+                gpuPercent: telemetry.gpuPercent,
+                gpu0Percent: telemetry.gpu0Percent,
+                networkUploadBytesPerSec: telemetry.networkUploadBytesPerSec,
+                networkDownloadBytesPerSec: telemetry.networkDownloadBytesPerSec,
+            },
+        ];
+
+        setHistory(
+            nextHistory.length > PERFORMANCE_HISTORY_LENGTH
                 ? nextHistory.slice(nextHistory.length - PERFORMANCE_HISTORY_LENGTH)
-                : nextHistory;
-        });
-    }, [telemetry]);
+                : nextHistory,
+        );
+    }
 
     if (!telemetry) {
         return (
@@ -475,6 +511,21 @@ export function TelemetryDashboard({
             ? `${formatBytes(telemetry.gpuMemoryUsedBytes)} of ${formatBytes(telemetry.gpuMemoryTotalBytes)} VRAM`
             : "VRAM unavailable";
 
+    // The integrated GPU has no dedicated VRAM — it borrows system RAM,
+    // so "used shared memory out of total system RAM" is the closest
+    // meaningful equivalent to the discrete GPU's VRAM bar
+    const gpu0MemoryPercent =
+        telemetry.gpu0MemoryUsedBytes !== null &&
+            telemetry.gpu0MemoryTotalBytes
+            ? (telemetry.gpu0MemoryUsedBytes / telemetry.gpu0MemoryTotalBytes) * 100
+            : null;
+
+    const gpu0MemoryDetail =
+        telemetry.gpu0MemoryUsedBytes !== null &&
+            telemetry.gpu0MemoryTotalBytes !== null
+            ? `${formatBytes(telemetry.gpu0MemoryUsedBytes)} shared of ${formatBytes(telemetry.gpu0MemoryTotalBytes)} RAM`
+            : "Shared memory unavailable";
+
     const latencyTrendClass =
         telemetry.llmLatency.changePercent === null
             ? ""
@@ -486,6 +537,7 @@ export function TelemetryDashboard({
     const memoryHistory = history.map((sample) => sample.memoryPercent);
     const diskHistory = history.map((sample) => sample.diskPercent);
     const gpuHistory = history.map((sample) => sample.gpuPercent ?? 0);
+    const gpu0History = history.map((sample) => sample.gpu0Percent ?? 0);
 
     const networkTotalHistory = history.map(
         (sample) =>
@@ -501,12 +553,35 @@ export function TelemetryDashboard({
             ? "normal"
             : getMetricLevel(telemetry.gpuPercent);
 
+    // Component names — shown only on the Performance cards below
+    const memoryName =
+        [
+            telemetry.memoryType,
+            telemetry.memorySpeedMts
+                ? `${telemetry.memorySpeedMts} MT/s`
+                : null,
+        ]
+            .filter(Boolean)
+            .join(" · ") || null;
+
+    const diskName =
+        [telemetry.diskName, telemetry.diskMediaType]
+            .filter(Boolean)
+            .join(" · ") || null;
+
+    const gpu0Level =
+        telemetry.gpu0Percent === null
+            ? "normal"
+            : getMetricLevel(telemetry.gpu0Percent);
+
     return (
         <div className="telemetry-dashboard">
             <div className="telemetry-dashboard__header">
-                <span className="telemetry-dashboard__title">
-                    System Telemetry
-                </span>
+                <DecodeText
+                    className="telemetry-dashboard__title"
+                    text="System Telemetry"
+                    delayMs={200}
+                />
 
                 <span className="telemetry-dashboard__updated">
                     <span
@@ -518,6 +593,21 @@ export function TelemetryDashboard({
             </div>
 
             <div className="telemetry-dashboard__grid">
+                {reactor && (
+                    <div className="telemetry-dashboard__reactor">
+                        <button
+                            type="button"
+                            className="telemetry-dashboard__reactor-button"
+                            onClick={onReactorClick}
+                            disabled={!onReactorClick}
+                            aria-label="Return to JARVIS"
+                            title="Return to JARVIS"
+                        >
+                            {reactor}
+                        </button>
+                    </div>
+                )}
+
                 <section className="telemetry-panel">
                     <header className="telemetry-panel__header">
                         <span>Host Resources</span>
@@ -546,7 +636,27 @@ export function TelemetryDashboard({
 
                 <section className="telemetry-panel">
                     <header className="telemetry-panel__header">
-                        <span>GPU</span>
+                        <span>GPU 0 · Intel UHD Graphics</span>
+                    </header>
+
+                    <div className="telemetry-panel__body">
+                        <MetricBar
+                            label="Utilization"
+                            value={telemetry.gpu0Percent}
+                            detail="Integrated graphics"
+                        />
+
+                        <MetricBar
+                            label="Shared Memory"
+                            value={gpu0MemoryPercent}
+                            detail={gpu0MemoryDetail}
+                        />
+                    </div>
+                </section>
+
+                <section className="telemetry-panel">
+                    <header className="telemetry-panel__header">
+                        <span>GPU 1</span>
                     </header>
 
                     <div className="telemetry-panel__body">
@@ -635,6 +745,8 @@ export function TelemetryDashboard({
                     </div>
                 </section>
 
+                <TelemetryHistory />
+
                 <section className="telemetry-panel telemetry-panel--containers">
                     <header className="telemetry-panel__header">
                         <span>Containers</span>
@@ -658,6 +770,7 @@ export function TelemetryDashboard({
                     <div className="telemetry-panel__body telemetry-panel__body--performance">
                         <PerformanceCard
                             label="CPU"
+                            name={telemetry.cpuName}
                             displayValue={formatPercent(telemetry.cpuPercent)}
                             detail="Processor utilization"
                             history={cpuHistory}
@@ -667,6 +780,7 @@ export function TelemetryDashboard({
 
                         <PerformanceCard
                             label="Memory"
+                            name={memoryName}
                             displayValue={formatPercent(telemetry.memoryPercent)}
                             detail={memoryDetail}
                             history={memoryHistory}
@@ -676,6 +790,7 @@ export function TelemetryDashboard({
 
                         <PerformanceCard
                             label="Disk"
+                            name={diskName}
                             displayValue={formatPercent(telemetry.diskPercent)}
                             detail={diskDetail}
                             history={diskHistory}
@@ -684,7 +799,18 @@ export function TelemetryDashboard({
                         />
 
                         <PerformanceCard
-                            label="GPU"
+                            label="GPU 0"
+                            name={telemetry.gpu0Name}
+                            displayValue={formatPercent(telemetry.gpu0Percent)}
+                            detail="Integrated graphics"
+                            history={gpu0History}
+                            max={100}
+                            level={gpu0Level}
+                        />
+
+                        <PerformanceCard
+                            label="GPU 1"
+                            name={telemetry.gpuName}
                             displayValue={formatPercent(telemetry.gpuPercent)}
                             detail={gpuTemperatureDetail}
                             history={gpuHistory}
@@ -694,6 +820,7 @@ export function TelemetryDashboard({
 
                         <PerformanceCard
                             label="Network"
+                            name={telemetry.networkAdapterName}
                             displayValue={formatRate(
                                 telemetry.networkUploadBytesPerSec +
                                 telemetry.networkDownloadBytesPerSec,

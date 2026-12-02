@@ -1,14 +1,3 @@
-/* Main Cortex container — solid black to match the idle screen exactly */
-.jarvis-shell {
-    position: relative;
-    width: 100%;
-    min-height: 100vh;
-    overflow: hidden;
-    background: #000;
-    color: #dffbff;
-}
-
-
 /* Persistent screen-edge illumination — matches the idle screen's own
    wake glow, but stays lit for the whole awake session instead of
    fading out once Mission Control takes over */
@@ -25,5 +14,66 @@
         inset 0 0 32px rgba(42, 193, 244, 0.32),
         inset 0 0 90px rgba(9, 101, 148, 0.22),
         inset 0 0 180px rgba(2, 45, 73, 0.14);
+
+    transition: opacity 0.5s ease;
+}
+
+/* Same rim-light treatment as the app's normal dark-cyan theme above
+   — same shape/blur scale, three layered inset shadows fading out
+   from the edges — but recolored to a darker orange illumination for
+   Ultron's page. */
+.jarvis-shell__edge-glow[data-ultron-active="true"] {
+    box-shadow:
+        inset 0 0 32px rgba(255, 140, 9, 0.16),
+        inset 0 0 90px rgba(255, 140, 9, 0.1),
+        inset 0 0 180px rgba(255, 140, 9, 0.06);
+}
+
+/* While JARVIS is generating or speaking a response, the rim light
+   ripples — swelling brighter and wider, then settling back — so the
+   whole screen edge breathes in time with the reactor core's
+   sound-wave bars. Keyed per theme so Ultron's page keeps its orange. */
+.jarvis-shell__edge-glow[data-responding="true"]:not([data-ultron-active="true"]) {
+    animation: jarvis-shell-edge-ripple 1.7s ease-in-out infinite;
+}
+
+.jarvis-shell__edge-glow[data-responding="true"][data-ultron-active="true"] {
+    animation: jarvis-shell-edge-ripple-ultron 1.7s ease-in-out infinite;
+}
+
+@keyframes jarvis-shell-edge-ripple {
+    0%, 100% {
+        box-shadow:
+            inset 0 0 32px rgba(42, 193, 244, 0.32),
+            inset 0 0 90px rgba(9, 101, 148, 0.22),
+            inset 0 0 180px rgba(2, 45, 73, 0.14);
+    }
+    50% {
+        box-shadow:
+            inset 0 0 58px rgba(42, 193, 244, 0.52),
+            inset 0 0 150px rgba(9, 101, 148, 0.36),
+            inset 0 0 290px rgba(2, 45, 73, 0.24);
+    }
+}
+
+@keyframes jarvis-shell-edge-ripple-ultron {
+    0%, 100% {
+        box-shadow:
+            inset 0 0 32px rgba(255, 140, 9, 0.16),
+            inset 0 0 90px rgba(255, 140, 9, 0.1),
+            inset 0 0 180px rgba(255, 140, 9, 0.06);
+    }
+    50% {
+        box-shadow:
+            inset 0 0 58px rgba(255, 140, 9, 0.3),
+            inset 0 0 150px rgba(255, 140, 9, 0.18),
+            inset 0 0 290px rgba(255, 140, 9, 0.11);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jarvis-shell__edge-glow[data-responding="true"] {
+        animation: none;
+    }
 }
 

@@ -6,12 +6,8 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 
-# Shared hardware sensors
-from app.hardware import (
-    get_cpu_percent,
-    get_gpu_percent,
-    get_memory,
-)
+# Shared telemetry snapshot
+from app.telemetry import get_latest_snapshot, refresh_snapshot
 
 
 # System telemetry router
@@ -28,21 +24,27 @@ class SystemStats(BaseModel):
     cpuPercent: float
     memoryPercent: float
     gpuPercent: float | None
+    gpu0Percent: float | None
 
 
-# Return current CPU, memory and GPU utilization. Kept intentionally
-# lightweight (no Docker/GPU-memory/network calls) since Cortex polls
-# this frequently for the always-visible status bar; see /system/telemetry
-# for the fuller, slower-polled snapshot.
+# Return current CPU, memory and GPU utilization. Reads from the shared
+# telemetry snapshot (refreshed in the background every
+# REFRESH_INTERVAL_SECONDS) rather than recomputing on every request, so
+# the frequently-polled status bar always agrees with the fuller
+# /system/telemetry dashboard instead of drifting out of sync with it.
 @router.get(
     "/stats",
     response_model=SystemStats,
 )
 async def get_system_stats() -> SystemStats:
-    memory_percent, _, _ = get_memory()
+    snapshot = get_latest_snapshot()
+
+    if snapshot is None:
+        snapshot = await refresh_snapshot()
 
     return SystemStats(
-        cpuPercent=get_cpu_percent(),
-        memoryPercent=memory_percent,
-        gpuPercent=get_gpu_percent(),
+        cpuPercent=snapshot.cpuPercent,
+        memoryPercent=snapshot.memoryPercent,
+        gpuPercent=snapshot.gpuPercent,
+        gpu0Percent=snapshot.gpu0Percent,
     )

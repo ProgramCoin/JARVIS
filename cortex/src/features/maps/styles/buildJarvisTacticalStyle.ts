@@ -23,6 +23,7 @@ import {
 
 // Tactical state and province rendering
 import {
+    buildStateLabelLayers,
     buildStateLayers,
     STATE_SOURCE_ID,
     stateSource,
@@ -31,7 +32,9 @@ import {
 
 // Tactical label rendering
 import {
+    buildCountryLabelLayers,
     buildLabelLayers,
+    isCountryLabelLayer,
     isSettlementLayer,
 } from "../render/LabelRender";
 
@@ -244,8 +247,21 @@ export async function buildJarvisTacticalStyle():
         await response.json() as StyleSpecification;
 
 
-    // Store transformed roads, waterways, and labels
+    // Ground detail — roads and waterways (drawn beneath every label)
     const tacticalLayers:
+        LayerSpecification[] = [];
+
+
+    // Country name labels, kept in their own bucket so they can be
+    // placed ahead of settlement labels in the final layer list — symbol
+    // collision resolves in render order, so country names must come
+    // first to survive over the dense field of city labels
+    const countryLabelLayers:
+        LayerSpecification[] = [];
+
+
+    // Settlement labels (towns, cities, capitals)
+    const settlementLabelLayers:
         LayerSpecification[] = [];
 
 
@@ -256,6 +272,10 @@ export async function buildJarvisTacticalStyle():
 
     const stateRender =
         buildStateLayers();
+
+
+    const stateLabelRender =
+        buildStateLabelLayers();
 
 
     for (
@@ -300,13 +320,33 @@ export async function buildJarvisTacticalStyle():
         }
 
 
+        // Revive country names, tactical-styled (Liberty's own are
+        // otherwise dropped by the exclusion below). Liberty ships three
+        // per-rank country layers; collapse them into the one built here
+        // the first time one is seen.
+        if (isCountryLabelLayer(layer)) {
+            if (countryLabelLayers.length === 0) {
+                const countryLabelRender =
+                    buildCountryLabelLayers(layer);
+
+
+                countryLabelLayers.push(
+                    ...countryLabelRender.layers,
+                );
+            }
+
+
+            continue;
+        }
+
+
         // Convert cities and towns into tactical labels
         if (isSettlementLayer(layer)) {
             const labelRender =
                 buildLabelLayers(layer);
 
 
-            tacticalLayers.push(
+            settlementLabelLayers.push(
                 ...labelRender.layers,
             );
 
@@ -370,12 +410,25 @@ export async function buildJarvisTacticalStyle():
             ...countryRender.baseLayers,
 
 
-            // Roads, waterways, and city labels
+            // Roads and waterways
             ...tacticalLayers,
 
 
-            // State and province boundaries
+            // State and province boundaries (line work sits beneath the
+            // labels)
             ...stateRender.layers,
+
+
+            // Labels, in descending geographic scale. Symbol collision
+            // resolves in render order, so country names get first pick,
+            // then state names, then the dense settlement field.
+            ...countryLabelLayers,
+
+
+            ...stateLabelRender.layers,
+
+
+            ...settlementLabelLayers,
 
 
             // Country borders remain visually dominant

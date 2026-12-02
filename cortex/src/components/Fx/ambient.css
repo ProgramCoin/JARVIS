@@ -1,0 +1,136 @@
+/* Living backdrop (AmbientBackground.tsx). Sits under every shell layer;
+   --ambient-rgb is the mood tint, --parallax-x/-y (-1..1, set on <html>)
+   drift each layer by a different amount for depth. */
+.ambient {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(ellipse at 50% 120%, var(--atmosphere-bg-2), transparent 60%),
+        var(--color-background);
+
+    pointer-events: none;
+}
+
+.ambient > * {
+    position: absolute;
+    inset: -40px;
+
+    transition: background 1.2s ease, opacity 1.2s ease;
+}
+
+/* Central glow behind the core — the layer that carries the mood most */
+.ambient__glow {
+    background:
+        radial-gradient(
+            ellipse 55% 45% at 50% 50%,
+            rgba(var(--ambient-rgb), 0.11),
+            transparent 70%
+        );
+
+    translate:
+        calc(var(--parallax-x, 0) * -10px)
+        calc(var(--parallax-y, 0) * -10px);
+
+    animation: ambient-breathe 9s ease-in-out infinite;
+}
+
+/* Faint grid, fading out toward the edges, drifting slowly */
+.ambient__grid {
+    background-image:
+        linear-gradient(rgba(var(--ambient-rgb), 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--ambient-rgb), 0.07) 1px, transparent 1px);
+    background-size: 64px 64px;
+
+    -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, #000 20%, transparent 80%);
+    mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, #000 20%, transparent 80%);
+
+    translate:
+        calc(var(--parallax-x, 0) * -24px)
+        calc(var(--parallax-y, 0) * -24px);
+
+    animation: ambient-grid-drift 40s linear infinite;
+}
+
+.ambient__particles {
+    width: calc(100% + 80px);
+    height: calc(100% + 80px);
+
+    translate:
+        calc(var(--parallax-x, 0) * -16px)
+        calc(var(--parallax-y, 0) * -16px);
+}
+
+/* Barely-there horizontal scanlines over everything in the backdrop */
+.ambient__scanlines {
+    inset: 0;
+
+    background: repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.018) 0,
+        rgba(255, 255, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+
+    opacity: 0.6;
+}
+
+/* Alert: the glow pulses a little faster (same blue) */
+.ambient[data-mood="alert"] .ambient__glow {
+    animation-duration: 3.5s;
+}
+
+@keyframes ambient-breathe {
+    0%, 100% {
+        opacity: 0.75;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes ambient-grid-drift {
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: 0 64px;
+    }
+}
+
+
+/* Depth: the dashboard columns and the core drift a little with the
+   mouse, less than the backdrop — `translate` composes with the
+   transforms those elements already animate, so nothing conflicts */
+.dashboard-panels__left,
+.dashboard-panels__right {
+    translate:
+        calc(var(--parallax-x, 0) * 6px)
+        calc(var(--parallax-y, 0) * 5px);
+}
+
+.mission-control__reactor-layer {
+    translate:
+        calc(var(--parallax-x, 0) * 10px)
+        calc(var(--parallax-y, 0) * 8px);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .ambient > * {
+        animation: none !important;
+        translate: none !important;
+    }
+
+    .dashboard-panels__left,
+    .dashboard-panels__right,
+    .mission-control__reactor-layer {
+        translate: none;
+    }
+}

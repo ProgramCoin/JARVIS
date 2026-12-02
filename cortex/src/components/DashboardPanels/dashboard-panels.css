@@ -1,0 +1,224 @@
+/* Shared body padding for every dashboard-panel card. height:auto
+   overrides .hud-panel's own height:100% — without it, flex-basis:auto
+   resolves to that 100%, so every "fixed content" panel (System
+   Status, Active Processes, Network Status) would stretch to fill the
+   whole column instead of sizing to its own content. */
+.dashboard-panel {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+}
+
+/* Lets a panel grow to fill whatever room its column has left, rather
+   than sizing to its own content like the fixed-content panels above —
+   used by History, which can hold an unbounded number of records */
+.dashboard-panel--grow {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 160px;
+}
+
+.dashboard-panel__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    min-height: 0;
+
+    padding: var(--space-4);
+}
+
+/* System Status — one line per stat: label, a thin leader track filling
+   the remaining width, then the value flush right */
+.stat-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.stat-row__label {
+    flex: 0 0 auto;
+
+    color: var(--color-text-muted);
+
+    font-size: 0.66rem;
+    letter-spacing: 0.1rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.stat-row__value {
+    flex: 0 0 auto;
+
+    color: var(--color-text);
+
+    font-family: var(--font-monospace);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.stat-row__track {
+    position: relative;
+
+    flex: 1 1 auto;
+    height: 0;
+
+    border-bottom: 1px dotted rgba(var(--atmosphere-primary-rgb), 0.3);
+}
+
+.stat-row__fill {
+    position: absolute;
+    left: 0;
+    top: -1px;
+
+    height: 1px;
+
+    background: var(--color-cyan-bright);
+    box-shadow: 0 0 4px var(--color-cyan-bright);
+}
+
+
+/* Active Processes — one line per row: dot, label, a dotted leader
+   filling the remaining width, then the value flush right */
+.process-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    width: 100%;
+}
+
+button.process-row {
+    border: none;
+    background: none;
+    padding: var(--space-2);
+    margin: calc(var(--space-2) * -1);
+    border-radius: var(--radius-small);
+
+    text-align: left;
+    color: inherit;
+    font: inherit;
+
+    cursor: pointer;
+
+    transition: background var(--duration-fast) var(--ease-standard);
+}
+
+button.process-row:hover {
+    background: var(--color-panel-hover);
+}
+
+.process-row__dot {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 auto;
+
+    border-radius: 50%;
+
+    background: var(--color-text-muted);
+}
+
+.process-row__dot--healthy {
+    background: var(--color-cyan-bright);
+    box-shadow: 0 0 6px var(--color-cyan-bright);
+}
+
+.process-row__dot--degraded {
+    background: var(--color-danger);
+    box-shadow: 0 0 6px var(--color-danger);
+}
+
+.process-row__dot--idle {
+    background: var(--color-cyan-muted);
+}
+
+.process-row__label {
+    flex: 0 0 auto;
+
+    overflow: hidden;
+
+    color: var(--color-text);
+
+    font-size: 0.76rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.process-row__leader {
+    flex: 1 1 auto;
+    height: 0;
+
+    border-bottom: 1px dotted rgba(var(--atmosphere-primary-rgb), 0.3);
+}
+
+.process-row__value {
+    flex: 0 0 auto;
+
+    color: var(--color-text-muted);
+
+    font-family: var(--font-monospace);
+    font-size: 0.72rem;
+}
+
+
+/* Network Status — embedded mini map + connectivity strip */
+.network-status__map {
+    position: relative;
+
+    width: 100%;
+    aspect-ratio: 2.4 / 1;
+
+    border-radius: var(--radius-medium);
+    overflow: hidden;
+}
+
+.network-status__strip {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.network-status__dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+
+    border-radius: 50%;
+
+    background: var(--color-text-muted);
+}
+
+.network-status__dot--online {
+    background: var(--color-cyan-bright);
+    box-shadow: 0 0 8px var(--color-cyan-bright);
+}
+
+.network-status__dot--offline {
+    background: var(--color-danger);
+    box-shadow: 0 0 8px var(--color-danger);
+}
+
+.network-status__label {
+    flex: 1 1 auto;
+
+    color: var(--color-text);
+
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.network-status__latency {
+    color: var(--color-text-muted);
+
+    font-family: var(--font-monospace);
+    font-size: 0.7rem;
+}
+
+.network-status__adapter {
+    color: var(--color-text-muted);
+
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+}

@@ -1,0 +1,30 @@
+/* Decorative bar-equalizer — no backing data, purely atmospheric */
+.waveform {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+
+    height: 28px;
+}
+
+.waveform__bar {
+    width: 2px;
+    height: 100%;
+    flex: 0 0 auto;
+
+    border-radius: 1px;
+    background: var(--color-cyan-muted);
+
+    transform: scaleY(0.25);
+    transform-origin: bottom;
+}
+
+.waveform--active .waveform__bar {
+    transform: scaleY(var(--waveform-bar-scale, 0.5));
+}
+
+.waveform--idle .waveform__bar {
+    transform: scaleY(0.12);
+    background: var(--color-text-muted);
+}

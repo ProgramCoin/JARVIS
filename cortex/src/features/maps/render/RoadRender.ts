@@ -1,5 +1,6 @@
 // MapLibre style types
 import type {
+    ExpressionSpecification,
     LayerSpecification,
     LineLayerSpecification,
 } from "maplibre-gl";
@@ -106,21 +107,138 @@ function getRoadTier(
 }
 
 
-// Set the earliest zoom for each road tier
+// Set the earliest zoom for each road tier. Held back two zoom levels
+// past where the geometry could first appear, so the wide continental
+// view stays a clean country / state picture and the road web only
+// builds in as the camera drops toward regional range.
 function getRoadMinZoom(
     tier: RoadTier,
 ) {
     switch (tier) {
         case "major":
-            return 4;
+            return 6;
 
         case "medium":
-            return 8;
+            return 10;
 
         case "minor":
             return 12;
     }
 }
+
+
+// A single [zoom, value] stop in a curve
+type ZoomStop = [number, number];
+
+
+// Zero-based index for each tier, so the settled-opacity tables below
+// can be plain arrays
+function getRoadTierIndex(
+    tier: RoadTier,
+) {
+    switch (tier) {
+        case "major":
+            return 0;
+
+        case "medium":
+            return 1;
+
+        case "minor":
+            return 2;
+    }
+}
+
+
+// Linear-sample a value from an ascending stop list, clamping past
+// either end
+function sampleStops(
+    stops: ZoomStop[],
+    zoom: number,
+): number {
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+
+    if (zoom <= first[0]) {
+        return first[1];
+    }
+
+    if (zoom >= last[0]) {
+        return last[1];
+    }
+
+    for (let i = 0; i < stops.length - 1; i += 1) {
+        const [z0, v0] = stops[i];
+        const [z1, v1] = stops[i + 1];
+
+        if (zoom >= z0 && zoom <= z1) {
+            return v0 + ((zoom - z0) / (z1 - z0)) * (v1 - v0);
+        }
+    }
+
+    return last[1];
+}
+
+
+// How many zoom levels a road tier takes to wash in from nothing
+const ROAD_FADE_SPAN = 2;
+
+
+// Build a zoom -> opacity curve that eases up from zero across the first
+// ROAD_FADE_SPAN levels above `minzoom`, then rejoins `settled`. This is
+// what turns the hard `minzoom` cut-in into a smooth fade — the layer
+// still isn't drawn below `minzoom`, it's just fully transparent there.
+function fadeInOpacity(
+    minzoom: number,
+    settled: ZoomStop[],
+): ExpressionSpecification {
+    const fadeEnd =
+        minzoom + ROAD_FADE_SPAN;
+
+    const stops: ZoomStop[] = [
+        [minzoom, 0],
+        [fadeEnd, sampleStops(settled, fadeEnd)],
+        ...settled.filter(
+            ([zoom]) => zoom > fadeEnd,
+        ),
+    ];
+
+    const flat: number[] = [];
+
+    for (const [zoom, value] of stops) {
+        flat.push(zoom, value);
+    }
+
+    return [
+        "interpolate",
+        ["linear"],
+        ["zoom"],
+        ...flat,
+    ] as ExpressionSpecification;
+}
+
+
+/*
+ * Settled opacity curves per layer, indexed by tier
+ * (0 major, 1 medium, 2 minor). These are the "fully faded in" ramps;
+ * fadeInOpacity() splices the zero-start onto the front.
+ */
+const TUNNEL_EDGE_OPACITY: ZoomStop[][] = [
+    [[3, 0.22], [5, 0.34], [7, 0.5], [10, 0.72], [13, 0.9]],
+    [[7, 0.12], [10, 0.4], [13, 0.68]],
+    [[13, 0.22]],
+];
+
+const OUTER_GLOW_OPACITY: ZoomStop[][] = [
+    [[3, 0.12], [5, 0.2], [7, 0.34], [10, 0.52], [13, 0.68]],
+    [[7, 0.08], [10, 0.28], [13, 0.46]],
+    [[13, 0.12]],
+];
+
+const INNER_CONDUIT_OPACITY: ZoomStop[][] = [
+    [[3, 0.28], [5, 0.42], [7, 0.62], [10, 0.82], [13, 0.94], [16, 0.98]],
+    [[7, 0.18], [10, 0.48], [13, 0.72], [16, 0.82]],
+    [[13, 0.28], [16, 0.48]],
+];
 
 
 // Build tactical road layers
@@ -155,6 +273,9 @@ export function buildRoadLayers(
 
     const minzoom =
         getRoadMinZoom(tier);
+
+    const tierIndex =
+        getRoadTierIndex(tier);
 
 
     /*
@@ -198,46 +319,11 @@ export function buildRoadLayers(
             "line-color":
                 "rgba(0, 24, 36, 0.94)",
 
-            "line-opacity": [
-                "interpolate",
-                [
-                    "linear",
-                ],
-                [
-                    "zoom",
-                ],
-
-                3,
-                majorRoad
-                    ? 0.22
-                    : 0,
-
-                5,
-                majorRoad
-                    ? 0.34
-                    : 0,
-
-                7,
-                majorRoad
-                    ? 0.5
-                    : mediumRoad
-                        ? 0.12
-                        : 0,
-
-                10,
-                majorRoad
-                    ? 0.72
-                    : mediumRoad
-                        ? 0.4
-                        : 0,
-
-                13,
-                majorRoad
-                    ? 0.9
-                    : mediumRoad
-                        ? 0.68
-                        : 0.22,
-            ],
+            "line-opacity":
+                fadeInOpacity(
+                    minzoom,
+                    TUNNEL_EDGE_OPACITY[tierIndex],
+                ),
 
             "line-width": [
                 "interpolate",
@@ -250,33 +336,33 @@ export function buildRoadLayers(
 
                 3,
                 majorRoad
-                    ? 1.4
+                    ? 1
                     : 0,
 
                 6,
                 majorRoad
-                    ? 2.4
+                    ? 1.7
                     : mediumRoad
                         ? 0.9
                         : 0,
 
                 10,
                 majorRoad
-                    ? 4.6
+                    ? 3.2
                     : mediumRoad
                         ? 2.4
                         : 0.8,
 
                 14,
                 majorRoad
-                    ? 8
+                    ? 5.4
                     : mediumRoad
                         ? 4.5
                         : 2.2,
 
                 18,
                 majorRoad
-                    ? 14
+                    ? 9.5
                     : mediumRoad
                         ? 8
                         : 4.8,
@@ -309,50 +395,15 @@ export function buildRoadLayers(
                         ? "rgba(34, 187, 224, 0.46)"
                         : "rgba(25, 132, 170, 0.22)",
 
-            "line-opacity": [
-                "interpolate",
-                [
-                    "linear",
-                ],
-                [
-                    "zoom",
-                ],
-
-                3,
-                majorRoad
-                    ? 0.12
-                    : 0,
-
-                5,
-                majorRoad
-                    ? 0.2
-                    : 0,
-
-                7,
-                majorRoad
-                    ? 0.34
-                    : mediumRoad
-                        ? 0.08
-                        : 0,
-
-                10,
-                majorRoad
-                    ? 0.52
-                    : mediumRoad
-                        ? 0.28
-                        : 0,
-
-                13,
-                majorRoad
-                    ? 0.68
-                    : mediumRoad
-                        ? 0.46
-                        : 0.12,
-            ],
+            "line-opacity":
+                fadeInOpacity(
+                    minzoom,
+                    OUTER_GLOW_OPACITY[tierIndex],
+                ),
 
             "line-blur":
                 majorRoad
-                    ? 2.8
+                    ? 2.2
                     : mediumRoad
                         ? 1.8
                         : 1,
@@ -368,33 +419,33 @@ export function buildRoadLayers(
 
                 3,
                 majorRoad
-                    ? 1.1
+                    ? 0.8
                     : 0,
 
                 6,
                 majorRoad
-                    ? 2
+                    ? 1.4
                     : mediumRoad
                         ? 0.7
                         : 0,
 
                 10,
                 majorRoad
-                    ? 4
+                    ? 2.8
                     : mediumRoad
                         ? 2
                         : 0.6,
 
                 14,
                 majorRoad
-                    ? 7
+                    ? 4.8
                     : mediumRoad
                         ? 3.8
                         : 1.8,
 
                 18,
                 majorRoad
-                    ? 12
+                    ? 8.4
                     : mediumRoad
                         ? 6.5
                         : 3.8,
@@ -427,53 +478,11 @@ export function buildRoadLayers(
                         ? "rgba(62, 215, 242, 0.78)"
                         : "rgba(41, 157, 193, 0.42)",
 
-            "line-opacity": [
-                "interpolate",
-                [
-                    "linear",
-                ],
-                [
-                    "zoom",
-                ],
-
-                3,
-                majorRoad
-                    ? 0.28
-                    : 0,
-
-                5,
-                majorRoad
-                    ? 0.42
-                    : 0,
-
-                7,
-                majorRoad
-                    ? 0.62
-                    : mediumRoad
-                        ? 0.18
-                        : 0,
-
-                10,
-                majorRoad
-                    ? 0.82
-                    : mediumRoad
-                        ? 0.48
-                        : 0,
-
-                13,
-                majorRoad
-                    ? 0.94
-                    : mediumRoad
-                        ? 0.72
-                        : 0.28,
-
-                16,
-                majorRoad
-                    ? 0.98
-                    : mediumRoad
-                        ? 0.82
-                        : 0.48,
-            ],
+            "line-opacity":
+                fadeInOpacity(
+                    minzoom,
+                    INNER_CONDUIT_OPACITY[tierIndex],
+                ),
 
             "line-width": [
                 "interpolate",
@@ -486,33 +495,33 @@ export function buildRoadLayers(
 
                 3,
                 majorRoad
-                    ? 0.45
+                    ? 0.32
                     : 0,
 
                 6,
                 majorRoad
-                    ? 0.75
+                    ? 0.52
                     : mediumRoad
                         ? 0.24
                         : 0,
 
                 10,
                 majorRoad
-                    ? 1.35
+                    ? 0.95
                     : mediumRoad
                         ? 0.7
                         : 0.2,
 
                 14,
                 majorRoad
-                    ? 2.5
+                    ? 1.75
                     : mediumRoad
                         ? 1.45
                         : 0.7,
 
                 18,
                 majorRoad
-                    ? 4.6
+                    ? 3.2
                     : mediumRoad
                         ? 2.8
                         : 1.5,
@@ -543,7 +552,10 @@ export function buildRoadLayers(
                     "rgba(237, 254, 255, 0.98)",
 
                 "line-opacity":
-                    0.9,
+                    fadeInOpacity(
+                        minzoom,
+                        [[minzoom + ROAD_FADE_SPAN, 0.9]],
+                    ),
 
                 "line-width": [
                     "interpolate",
@@ -555,19 +567,19 @@ export function buildRoadLayers(
                     ],
 
                     3,
-                    0.12,
+                    0.1,
 
                     6,
-                    0.2,
+                    0.14,
 
                     10,
-                    0.4,
+                    0.28,
 
                     14,
-                    0.78,
+                    0.55,
 
                     18,
-                    1.35,
+                    0.95,
                 ],
             },
         };

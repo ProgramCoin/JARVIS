@@ -1,0 +1,214 @@
+/* HUD panel effects, layered over the existing .hud-panel (dashboard)
+   and .telemetry-panel (telemetry page) styles:
+
+   1. Assembly — when a panel appears, its corner brackets light first,
+      then its edges draw themselves around the frame, then the glass
+      fills in, then the contents fade up.
+   2. Edge light — a soft highlight travels slowly around each border,
+      and the corner brackets stay lit.
+
+   The dashboard replays the assembly every time it reappears (wake,
+   closing a feature): Home flips [data-assemble] between "a" and "b",
+   and the two identical keyframe sets swap animation names, which
+   restarts the animation without remounting the panels. Telemetry
+   panels assemble on mount. */
+
+
+/* Animatable custom properties (fall back to their end state where
+   @property isn't supported, so panels always render complete) */
+@property --hud-fill {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
+@property --hud-draw {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 100%;
+}
+
+@property --hud-edge-alpha {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@property --hud-edge-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+
+/* --- glass + travelling edge light ------------------------------- */
+
+.hud-panel,
+.telemetry-dashboard .telemetry-panel {
+    border: 1px solid transparent;
+    border-image: conic-gradient(
+        from var(--hud-edge-angle, 0deg),
+        rgba(53, 231, 255, calc(0.2 * var(--hud-fill, 1))) 0deg,
+        rgba(53, 231, 255, calc(0.2 * var(--hud-fill, 1))) 285deg,
+        rgba(140, 244, 255, calc(0.9 * var(--hud-fill, 1))) 330deg,
+        rgba(53, 231, 255, calc(0.2 * var(--hud-fill, 1))) 360deg
+    ) 1;
+
+    animation:
+        hud-fill-a 950ms var(--ease-smooth) var(--hud-delay, 0ms) both,
+        hud-edge-spin 11s linear var(--hud-spin-delay, 0s) infinite;
+}
+
+.hud-panel {
+    background:
+        linear-gradient(180deg,
+            rgba(157, 239, 255, calc(0.1 * var(--hud-fill, 1))),
+            transparent 40%),
+        linear-gradient(180deg,
+            rgba(5, 20, 32, calc(0.88 * var(--hud-fill, 1))),
+            rgba(2, 10, 18, calc(0.76 * var(--hud-fill, 1))));
+}
+
+.telemetry-dashboard .telemetry-panel {
+    background:
+        linear-gradient(180deg,
+            rgba(157, 239, 255, calc(0.1 * var(--hud-fill, 1))),
+            transparent 40%),
+        linear-gradient(135deg,
+            rgba(11, 47, 61, calc(0.3 * var(--hud-fill, 1))),
+            transparent 45%),
+        rgba(1, 12, 20, calc(0.78 * var(--hud-fill, 1)));
+}
+
+
+/* --- frame: corner brackets + self-drawing edges ------------------ */
+/* .hud-panel already uses ::before (its top accent line) and
+   .telemetry-panel uses ::after (its corner tick), so each takes the
+   other pseudo-element for the frame. Telemetry selectors are scoped
+   under .telemetry-dashboard because that page's own stylesheet loads
+   after this one and would otherwise win at equal specificity. */
+.hud-panel::after,
+.telemetry-dashboard .telemetry-panel::before {
+    --hud-corner: rgba(140, 244, 255, 0.75);
+    --hud-edge: rgba(140, 244, 255, var(--hud-edge-alpha, 0));
+
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+
+    pointer-events: none;
+
+    background:
+        /* corner brackets — 14px arms */
+        linear-gradient(var(--hud-corner), var(--hud-corner)) top left / 14px 1.5px,
+        linear-gradient(var(--hud-corner), var(--hud-corner)) top left / 1.5px 14px,
+        linear-gradient(var(--hud-corner), var(--hud-corner)) top right / 14px 1.5px,
+        linear-gradient(var(--hud-corner), var(--hud-corner)) top right / 1.5px 14px,
+        linear-gradient(var(--hud-corner), var(--hud-corner)) bottom left / 14px 1.5px,
+        linear-gradient(var(--hud-corner), var(--hud-corner)) bottom left / 1.5px 14px,
+        linear-gradient(var(--hud-corner), var(--hud-corner)) bottom right / 14px 1.5px,
+        linear-gradient(var(--hud-corner), var(--hud-corner)) bottom right / 1.5px 14px,
+
+        /* edges, each drawing in the direction of a clockwise trace */
+        linear-gradient(90deg, var(--hud-edge) var(--hud-draw), transparent var(--hud-draw)) top / 100% 1px,
+        linear-gradient(180deg, var(--hud-edge) var(--hud-draw), transparent var(--hud-draw)) right / 1px 100%,
+        linear-gradient(270deg, var(--hud-edge) var(--hud-draw), transparent var(--hud-draw)) bottom / 100% 1px,
+        linear-gradient(0deg, var(--hud-edge) var(--hud-draw), transparent var(--hud-draw)) left / 1px 100%;
+    background-repeat: no-repeat;
+
+    content: "";
+
+    animation: hud-frame-a 950ms var(--ease-smooth) var(--hud-delay, 0ms) both;
+}
+
+/* Contents arrive last */
+.hud-panel > *,
+.telemetry-dashboard .telemetry-panel > * {
+    animation: hud-content-a 950ms var(--ease-smooth) var(--hud-delay, 0ms) both;
+}
+
+
+/* --- replay on re-assembly --------------------------------------- */
+
+[data-assemble="b"] .hud-panel {
+    animation-name: hud-fill-b, hud-edge-spin;
+}
+
+[data-assemble="b"] .hud-panel::after {
+    animation-name: hud-frame-b;
+}
+
+[data-assemble="b"] .hud-panel > * {
+    animation-name: hud-content-b;
+}
+
+
+/* --- stagger ------------------------------------------------------- */
+
+.dashboard-panels__left > :nth-child(1) { --hud-delay: 0ms; --hud-spin-delay: -1s; }
+.dashboard-panels__left > :nth-child(2) { --hud-delay: 130ms; --hud-spin-delay: -4s; }
+.dashboard-panels__left > :nth-child(3) { --hud-delay: 260ms; --hud-spin-delay: -7s; }
+.dashboard-panels__right > :nth-child(1) { --hud-delay: 70ms; --hud-spin-delay: -2.5s; }
+.dashboard-panels__right > :nth-child(2) { --hud-delay: 200ms; --hud-spin-delay: -8.5s; }
+
+.telemetry-dashboard__grid > :nth-child(1) { --hud-delay: 0ms; --hud-spin-delay: -1s; }
+.telemetry-dashboard__grid > :nth-child(2) { --hud-delay: 80ms; --hud-spin-delay: -3s; }
+.telemetry-dashboard__grid > :nth-child(3) { --hud-delay: 160ms; --hud-spin-delay: -5s; }
+.telemetry-dashboard__grid > :nth-child(4) { --hud-delay: 240ms; --hud-spin-delay: -7s; }
+.telemetry-dashboard__grid > :nth-child(5) { --hud-delay: 320ms; --hud-spin-delay: -9s; }
+.telemetry-dashboard__grid > :nth-child(6) { --hud-delay: 400ms; --hud-spin-delay: -2s; }
+.telemetry-dashboard__grid > :nth-child(7) { --hud-delay: 480ms; --hud-spin-delay: -6s; }
+.telemetry-dashboard__grid > :nth-child(n + 8) { --hud-delay: 560ms; --hud-spin-delay: -4s; }
+
+
+/* --- keyframes (a/b pairs are identical; see the header comment) --- */
+
+@keyframes hud-fill-a {
+    0%, 35% { --hud-fill: 0; }
+    80%, 100% { --hud-fill: 1; }
+}
+
+@keyframes hud-fill-b {
+    0%, 35% { --hud-fill: 0; }
+    80%, 100% { --hud-fill: 1; }
+}
+
+@keyframes hud-frame-a {
+    0% { opacity: 0; --hud-draw: 0%; --hud-edge-alpha: 1; }
+    12% { opacity: 1; --hud-draw: 0%; }
+    60% { --hud-draw: 100%; --hud-edge-alpha: 1; }
+    100% { opacity: 1; --hud-draw: 100%; --hud-edge-alpha: 0; }
+}
+
+@keyframes hud-frame-b {
+    0% { opacity: 0; --hud-draw: 0%; --hud-edge-alpha: 1; }
+    12% { opacity: 1; --hud-draw: 0%; }
+    60% { --hud-draw: 100%; --hud-edge-alpha: 1; }
+    100% { opacity: 1; --hud-draw: 100%; --hud-edge-alpha: 0; }
+}
+
+@keyframes hud-content-a {
+    0%, 50% { opacity: 0; transform: translateY(4px); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes hud-content-b {
+    0%, 50% { opacity: 0; transform: translateY(4px); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes hud-edge-spin {
+    to { --hud-edge-angle: 360deg; }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .hud-panel,
+    .telemetry-dashboard .telemetry-panel,
+    .hud-panel::after,
+    .telemetry-dashboard .telemetry-panel::before,
+    .hud-panel > *,
+    .telemetry-dashboard .telemetry-panel > * {
+        animation: none !important;
+    }
+}

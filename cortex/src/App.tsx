@@ -3,6 +3,8 @@ import {
 } from "react";
 
 import { IdleScreen } from "./components/IdleScreen/IdleScreen";
+import { CoreEventsProvider } from "./components/CoreEvents/CoreEventsProvider";
+import { NotificationProvider } from "./components/Notifications/NotificationProvider";
 import Home from "./pages/Home";
 
 import "./App.css";
@@ -34,8 +36,10 @@ function App() {
 
 
   return (
-    <>
+    <NotificationProvider>
+      <CoreEventsProvider>
       <Home
+        isAwake={appMode === "active"}
         onSleep={sleepJarvis}
       />
 
@@ -43,7 +47,8 @@ function App() {
         onWake={wakeJarvis}
         isDismissed={appMode === "active"}
       />
-    </>
+      </CoreEventsProvider>
+    </NotificationProvider>
   );
 }
 

@@ -1,0 +1,1157 @@
+/* Ultron's visual identity — polished metal and warm orange light, as a
+   counterpart to Jarvis's blue glass. Layered over ultron.css (loaded
+   after it, so equal-specificity rules here win):
+
+     1. brushed-graphite backdrop with a sheen and a fading hex pattern
+     2. machined-metal surfaces: silver gradients, crisp top highlight,
+        cut corners, and a glint that sweeps across on hover
+     3. live research view (node map, counters, activity terminal)
+     4. the Ultron emblem
+     5. Jarvis's panel effects in orange/steel (assembly, travelling
+        edge light, corner brackets)
+     6. typography
+     7. status indicators
+     8. Q&A readout / typing
+     9. source network
+*/
+
+
+/* --- palette ------------------------------------------------------- */
+
+:root {
+    /* Page: dark graphite instead of flat grey */
+    --ultron-page-bg: #16181b;
+
+    /* Panels: opaque machined silver — the old translucent white
+       turned muddy over a dark page */
+    --ultron-panel: rgba(214, 218, 224, 0.94);
+    --ultron-panel-strong: rgba(230, 233, 237, 0.97);
+    --ultron-panel-hover: rgba(240, 242, 245, 0.98);
+
+    --ultron-metal:
+        linear-gradient(162deg,
+            #f1f3f6 0%,
+            #d3d7dc 38%,
+            #c3c8ce 62%,
+            #e2e5e9 100%);
+
+    --ultron-metal-bevel:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+
+    --ultron-orange: 255, 140, 9;
+    --ultron-chamfer: 12px;
+}
+
+
+/* --- 1. backdrop ---------------------------------------------------- */
+
+.ultron-mode {
+    position: relative;
+    isolation: isolate;
+
+    background:
+        /* soft diagonal sheen */
+        linear-gradient(115deg,
+            transparent 25%,
+            rgba(255, 255, 255, 0.045) 42%,
+            transparent 58%),
+        /* fine brushed grain */
+        repeating-linear-gradient(90deg,
+            rgba(255, 255, 255, 0.014) 0 1px,
+            transparent 1px 3px),
+        repeating-linear-gradient(90deg,
+            rgba(0, 0, 0, 0.05) 0 1px,
+            transparent 1px 7px),
+        /* overhead light */
+        radial-gradient(ellipse 80% 55% at 50% -10%,
+            rgba(255, 255, 255, 0.09),
+            transparent 70%),
+        linear-gradient(180deg, #1d2024, #121417);
+}
+
+/* Hex pattern, fading out toward the edges */
+.ultron-mode::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 34V66' fill='none' stroke='%23ff8c09' stroke-opacity='0.09' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: 56px 100px;
+
+    -webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 45%, #000 10%, transparent 75%);
+    mask-image: radial-gradient(ellipse 65% 60% at 50% 45%, #000 10%, transparent 75%);
+
+    content: "";
+    pointer-events: none;
+}
+
+/* Mission Control's own fill behind Ultron (the inset margin around the
+   page) matches the new graphite */
+.mission-control[data-ultron-active="true"] {
+    background: #121417;
+}
+
+
+/* --- 2. machined metal ---------------------------------------------- */
+
+.ultron-card,
+.ultron-window,
+.ultron-progress__map,
+.ultron-qa__answer,
+.ultron-sources__item,
+.ultron-curriculum__card,
+.ultron-library__new,
+.ultron-form__submit,
+.ultron-qa__form button {
+    background: var(--ultron-metal);
+    box-shadow: var(--ultron-metal-bevel);
+}
+
+.ultron-window--front {
+    background:
+        linear-gradient(162deg, #f7f8fa 0%, #dfe2e6 45%, #eceef1 100%);
+    box-shadow:
+        var(--ultron-metal-bevel),
+        0 12px 30px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(var(--ultron-orange), 0.35);
+}
+
+.ultron-window {
+    box-shadow:
+        var(--ultron-metal-bevel),
+        0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.ultron-window__bar {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(0, 0, 0, 0.06));
+}
+
+/* Cut corners — top-left and bottom-right, like a machined plate */
+.ultron-card,
+.ultron-progress__map,
+.ultron-qa__answer,
+.ultron-curriculum__card {
+    border-radius: 0;
+    clip-path: polygon(
+        var(--ultron-chamfer) 0,
+        100% 0,
+        100% calc(100% - var(--ultron-chamfer)),
+        calc(100% - var(--ultron-chamfer)) 100%,
+        0 100%,
+        0 var(--ultron-chamfer)
+    );
+}
+
+.ultron-sources__item {
+    --ultron-chamfer: 8px;
+
+    border-radius: 0;
+    clip-path: polygon(
+        var(--ultron-chamfer) 0,
+        100% 0,
+        100% calc(100% - var(--ultron-chamfer)),
+        calc(100% - var(--ultron-chamfer)) 100%,
+        0 100%,
+        0 var(--ultron-chamfer)
+    );
+}
+
+/* Hover glint — a band of light sweeps across the surface */
+.ultron-card,
+.ultron-window,
+.ultron-sources__item {
+    overflow: hidden;
+}
+
+.ultron-card::after,
+.ultron-window::after,
+.ultron-sources__item::after {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    background: linear-gradient(105deg,
+        transparent 35%,
+        rgba(255, 255, 255, 0.75) 48%,
+        rgba(255, 214, 168, 0.4) 52%,
+        transparent 65%);
+    background-size: 250% 100%;
+    background-position: 130% 0;
+    background-repeat: no-repeat;
+
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ultron-sources__item {
+    position: relative;
+}
+
+.ultron-card--ready:hover::after,
+.ultron-window:hover::after,
+.ultron-sources__item:hover::after {
+    animation: ultron-glint 900ms ease-out;
+}
+
+@keyframes ultron-glint {
+    0% { opacity: 1; background-position: 130% 0; }
+    100% { opacity: 1; background-position: -30% 0; }
+}
+
+
+/* --- 5. panel effects in orange/steel --------------------------------
+   Travelling edge light (reuses hud-fx.css's registered --hud-edge-angle
+   and hud-edge-spin keyframes), corner brackets, and an assembly
+   flourish on arrival */
+
+.ultron-card,
+.ultron-window,
+.ultron-progress__map,
+.ultron-progress__log {
+    border: 1px solid transparent;
+    border-image: conic-gradient(
+        from var(--hud-edge-angle, 0deg),
+        rgba(20, 23, 26, 0.35) 0deg,
+        rgba(20, 23, 26, 0.35) 280deg,
+        rgba(var(--ultron-orange), 0.95) 330deg,
+        rgba(20, 23, 26, 0.35) 360deg
+    ) 1;
+}
+
+.ultron-progress__log {
+    border-image: conic-gradient(
+        from var(--hud-edge-angle, 0deg),
+        rgba(var(--ultron-orange), 0.18) 0deg,
+        rgba(var(--ultron-orange), 0.18) 280deg,
+        rgba(var(--ultron-orange), 0.9) 330deg,
+        rgba(var(--ultron-orange), 0.18) 360deg
+    ) 1;
+}
+
+/* Corner brackets on panels with square corners */
+.ultron-window::before,
+.ultron-progress__log::before {
+    --bracket: rgba(var(--ultron-orange), 0.85);
+
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+
+    background:
+        linear-gradient(var(--bracket), var(--bracket)) top left / 12px 2px,
+        linear-gradient(var(--bracket), var(--bracket)) top left / 2px 12px,
+        linear-gradient(var(--bracket), var(--bracket)) top right / 12px 2px,
+        linear-gradient(var(--bracket), var(--bracket)) top right / 2px 12px,
+        linear-gradient(var(--bracket), var(--bracket)) bottom left / 12px 2px,
+        linear-gradient(var(--bracket), var(--bracket)) bottom left / 2px 12px,
+        linear-gradient(var(--bracket), var(--bracket)) bottom right / 12px 2px,
+        linear-gradient(var(--bracket), var(--bracket)) bottom right / 2px 12px;
+    background-repeat: no-repeat;
+
+    content: "";
+    pointer-events: none;
+}
+
+.ultron-progress__log {
+    position: relative;
+}
+
+/* Chamfered plates: brackets on the two square corners only */
+.ultron-card::before,
+.ultron-progress__map::before,
+.ultron-qa__answer::before {
+    --bracket: rgba(var(--ultron-orange), 0.85);
+
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+
+    background:
+        linear-gradient(var(--bracket), var(--bracket)) top right / 12px 2px,
+        linear-gradient(var(--bracket), var(--bracket)) top right / 2px 12px,
+        linear-gradient(var(--bracket), var(--bracket)) bottom left / 12px 2px,
+        linear-gradient(var(--bracket), var(--bracket)) bottom left / 2px 12px,
+        /* a short orange bevel along each cut corner */
+        linear-gradient(135deg,
+            transparent calc(var(--ultron-chamfer) * 0.7 - 1px),
+            var(--bracket) calc(var(--ultron-chamfer) * 0.7 - 1px),
+            var(--bracket) calc(var(--ultron-chamfer) * 0.7 + 1px),
+            transparent calc(var(--ultron-chamfer) * 0.7 + 1px)) top left / 20px 20px,
+        linear-gradient(315deg,
+            transparent calc(var(--ultron-chamfer) * 0.7 - 1px),
+            var(--bracket) calc(var(--ultron-chamfer) * 0.7 - 1px),
+            var(--bracket) calc(var(--ultron-chamfer) * 0.7 + 1px),
+            transparent calc(var(--ultron-chamfer) * 0.7 + 1px)) bottom right / 20px 20px;
+    background-repeat: no-repeat;
+
+    content: "";
+    pointer-events: none;
+}
+
+.ultron-progress__map,
+.ultron-qa__answer {
+    position: relative;
+}
+
+/* Arrival: cards and panels power up — a bright flash settling to
+   normal as they rise into place — staggered across the grid. Fill
+   mode is backwards only: holding the end state would pin transform
+   and block the cards' hover lift. */
+.ultron-card,
+.ultron-progress__map,
+.ultron-progress__log,
+.ultron-qa__answer,
+.ultron-curriculum__card {
+    animation:
+        ultron-assemble 700ms var(--ease-smooth) var(--ultron-delay, 0ms) backwards,
+        hud-edge-spin 12s linear var(--ultron-spin-delay, 0s) infinite;
+}
+
+.ultron-window {
+    animation:
+        ultron-window-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both,
+        hud-edge-spin 12s linear infinite;
+}
+
+.ultron-library__grid > :nth-child(2) { --ultron-delay: 60ms; --ultron-spin-delay: -3s; }
+.ultron-library__grid > :nth-child(3) { --ultron-delay: 120ms; --ultron-spin-delay: -6s; }
+.ultron-library__grid > :nth-child(4) { --ultron-delay: 180ms; --ultron-spin-delay: -9s; }
+.ultron-library__grid > :nth-child(5) { --ultron-delay: 240ms; --ultron-spin-delay: -2s; }
+.ultron-library__grid > :nth-child(6) { --ultron-delay: 300ms; --ultron-spin-delay: -5s; }
+.ultron-library__grid > :nth-child(7) { --ultron-delay: 360ms; --ultron-spin-delay: -8s; }
+.ultron-library__grid > :nth-child(n + 8) { --ultron-delay: 420ms; --ultron-spin-delay: -4s; }
+.ultron-progress__log { --ultron-delay: 120ms; --ultron-spin-delay: -6s; }
+
+@keyframes ultron-assemble {
+    0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+        filter: brightness(1.9) saturate(0.4);
+    }
+
+    55% {
+        opacity: 1;
+        filter: brightness(1.25) saturate(0.8);
+    }
+
+    100% {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+
+/* The ready-card hover lift still applies after arrival */
+.ultron-card--ready:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        var(--ultron-metal-bevel),
+        0 0 0 1px rgba(var(--ultron-orange), 0.45);
+}
+
+
+/* --- 6. typography ------------------------------------------------- */
+
+.ultron-library__header h2,
+.ultron-progress__header h2,
+.ultron-detail__identity h2,
+.ultron-form h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-shadow:
+        0 0 10px rgba(var(--ultron-orange), 0.35),
+        0 0 28px rgba(var(--ultron-orange), 0.15);
+}
+
+.ultron-detail__identity h2 {
+    font-size: 1.3rem;
+}
+
+.ultron-library__header p,
+.ultron-progress__stage,
+.ultron-detail__tab,
+.ultron-window__title,
+.ultron-curriculum__title,
+.ultron-card__subject {
+    font-family: var(--font-display);
+}
+
+.ultron-library__header p,
+.ultron-progress__stage {
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.ultron-detail__tab {
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.ultron-card__footer,
+.ultron-card__depth,
+.ultron-card__status,
+.ultron-node__state,
+.ultron-node__marker,
+.ultron-progress__metrics span,
+.ultron-progress__metric-value,
+.ultron-progress__panel-heading,
+.ultron-sources__meta,
+.ultron-window__ordinal,
+.ultron-windows__tray-item span {
+    font-family: var(--font-monospace);
+}
+
+.ultron-detail__tabs {
+    border-bottom-color: rgba(var(--ultron-orange), 0.22);
+}
+
+
+/* --- 7. status indicators ------------------------------------------ */
+
+.ultron-indicator {
+    --indicator: var(--ultron-orange);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.ultron-indicator::before {
+    flex: 0 0 auto;
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+    background: rgb(var(--indicator));
+    box-shadow: 0 0 8px rgba(var(--indicator), 0.9);
+
+    content: "";
+}
+
+/* Working: a pulsing ring around the dot */
+.ultron-indicator--researching::before,
+.ultron-indicator--running::before,
+.ultron-indicator--pending::before,
+.ultron-indicator--queued::before {
+    animation: ultron-indicator-ring 1.4s ease-out infinite;
+}
+
+/* Failed: red, with a faint flicker */
+.ultron-indicator--failed {
+    --indicator: 220, 50, 70;
+}
+
+.ultron-indicator--failed::before {
+    animation: ultron-indicator-flicker 2.4s steps(1) infinite;
+}
+
+/* The card chip now reads as an indicator rather than a coloured pill */
+.ultron-card__status {
+    padding: 2px 8px 2px 6px;
+
+    background: rgba(20, 23, 26, 0.1);
+    color: var(--ultron-text-secondary);
+}
+
+@keyframes ultron-indicator-ring {
+    0% { box-shadow: 0 0 0 0 rgba(var(--indicator), 0.75); }
+    100% { box-shadow: 0 0 0 7px rgba(var(--indicator), 0); }
+}
+
+@keyframes ultron-indicator-flicker {
+    0%, 100% { opacity: 1; }
+    48% { opacity: 0.35; }
+    52% { opacity: 1; }
+    56% { opacity: 0.5; }
+}
+
+
+/* --- 4. emblem -------------------------------------------------------- */
+
+.ultron-emblem {
+    flex: 0 0 auto;
+
+    filter: drop-shadow(0 0 10px rgba(var(--ultron-orange), 0.35));
+}
+
+.ultron-emblem__ring,
+.ultron-emblem__triangle,
+.ultron-emblem__core,
+.ultron-emblem__track {
+    transform-box: view-box;
+    transform-origin: 50px 50px;
+}
+
+.ultron-emblem__ring {
+    animation: ultron-spin 28s linear infinite;
+}
+
+.ultron-emblem__triangle {
+    animation: ultron-spin 18s linear infinite reverse;
+}
+
+.ultron-emblem__track {
+    animation: ultron-spin 40s linear infinite reverse;
+}
+
+.ultron-emblem__core {
+    animation: ultron-breathe 3.2s ease-in-out infinite;
+}
+
+.ultron-emblem--active .ultron-emblem__ring {
+    animation-duration: 4s;
+}
+
+.ultron-emblem--active .ultron-emblem__triangle {
+    animation-duration: 2.6s;
+}
+
+.ultron-emblem--active .ultron-emblem__track {
+    animation-duration: 3s;
+}
+
+.ultron-emblem--active .ultron-emblem__core {
+    animation-duration: 0.9s;
+}
+
+.ultron-emblem--active {
+    filter: drop-shadow(0 0 16px rgba(var(--ultron-orange), 0.7));
+}
+
+@keyframes ultron-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes ultron-breathe {
+    0%, 100% { opacity: 0.75; transform: scale(0.92); }
+    50% { opacity: 1; transform: scale(1.08); }
+}
+
+.ultron-library__identity,
+.ultron-progress__identity,
+.ultron-detail__identity {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.ultron-progress__identity h2 {
+    margin: 0;
+}
+
+.ultron-progress__stage {
+    margin: 4px 0 0;
+    color: var(--ultron-page-text-muted);
+    font-size: 0.78rem;
+}
+
+
+/* --- 3. live research view ------------------------------------------ */
+
+.ultron-progress__metrics {
+    gap: var(--space-4);
+}
+
+.ultron-progress__metrics > div {
+    flex: 1 1 0;
+
+    padding: 10px 14px;
+
+    border-left: 2px solid rgba(var(--ultron-orange), 0.55);
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.ultron-progress__metric-value {
+    color: var(--ultron-page-text);
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+/* Segmented progress bar with a moving sheen */
+.ultron-progress__bar {
+    height: 10px;
+
+    border-radius: 0;
+    background:
+        repeating-linear-gradient(90deg,
+            transparent 0 10px,
+            rgba(0, 0, 0, 0.55) 10px 12px),
+        rgba(255, 255, 255, 0.06);
+}
+
+.ultron-progress__bar-fill {
+    border-radius: 0;
+    background:
+        repeating-linear-gradient(90deg,
+            transparent 0 10px,
+            rgba(0, 0, 0, 0.55) 10px 12px),
+        linear-gradient(90deg,
+            rgba(var(--ultron-orange), 0.55),
+            rgb(var(--ultron-orange)) 70%,
+            #ffd9a8);
+    box-shadow: 0 0 14px rgba(var(--ultron-orange), 0.55);
+}
+
+.ultron-progress__grid {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--space-4);
+
+    min-height: 320px;
+}
+
+.ultron-progress__panel-heading {
+    padding: 10px 14px;
+
+    border-bottom: 1px solid rgba(20, 23, 26, 0.18);
+
+    color: var(--ultron-text-secondary);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.ultron-progress__map {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* Research map: one node per subtopic on a vertical rail */
+.ultron-nodes {
+    position: relative;
+
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+
+    margin: 0;
+    padding: 12px 14px;
+    list-style: none;
+
+    overflow-y: auto;
+}
+
+.ultron-node {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: var(--ultron-text-muted);
+}
+
+/* rail segment between markers */
+.ultron-node:not(:last-child)::after {
+    position: absolute;
+    left: 14px;
+    top: 30px;
+
+    width: 2px;
+    height: calc(100% - 22px);
+
+    background: rgba(20, 23, 26, 0.18);
+
+    content: "";
+}
+
+.ultron-node--done:not(:last-child)::after {
+    background: rgba(var(--ultron-orange), 0.7);
+}
+
+.ultron-node__marker {
+    position: relative;
+    z-index: 1;
+
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+
+    width: 30px;
+    height: 30px;
+
+    border: 2px solid rgba(20, 23, 26, 0.25);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.6);
+
+    color: var(--ultron-text-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+
+    transition:
+        background 400ms ease,
+        border-color 400ms ease,
+        color 400ms ease,
+        box-shadow 400ms ease;
+}
+
+.ultron-node__text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+
+    min-width: 0;
+}
+
+.ultron-node__title {
+    overflow: hidden;
+
+    color: var(--ultron-text-secondary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ultron-node__state {
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* searching: a spinning orange arc around the marker */
+.ultron-node--searching .ultron-node__marker {
+    border-color: rgba(var(--ultron-orange), 0.25);
+    border-top-color: rgb(var(--ultron-orange));
+    color: rgb(var(--ultron-orange));
+
+    animation: ultron-spin 0.9s linear infinite;
+}
+
+.ultron-node--searching .ultron-node__state,
+.ultron-node--summarizing .ultron-node__state {
+    color: #c25e00;
+}
+
+/* reading: the marker glows and pulses */
+.ultron-node--summarizing .ultron-node__marker {
+    border-color: rgb(var(--ultron-orange));
+    color: #8a4300;
+
+    animation: ultron-node-pulse 1.2s ease-in-out infinite;
+}
+
+/* done: locked in, solid orange */
+.ultron-node--done .ultron-node__marker {
+    border-color: rgb(var(--ultron-orange));
+    background: rgb(var(--ultron-orange));
+    box-shadow: 0 0 10px rgba(var(--ultron-orange), 0.6);
+    color: #1b1206;
+}
+
+.ultron-node--done .ultron-node__title {
+    color: var(--ultron-text);
+}
+
+.ultron-node--failed .ultron-node__marker {
+    border-color: var(--ultron-danger);
+    color: var(--ultron-danger);
+}
+
+.ultron-node--failed .ultron-node__state {
+    color: var(--ultron-danger);
+}
+
+@keyframes ultron-node-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(var(--ultron-orange), 0.6); }
+    50% { box-shadow: 0 0 0 6px rgba(var(--ultron-orange), 0); }
+}
+
+/* Activity feed: a dark terminal with orange monospace output */
+.ultron-progress__log {
+    border-radius: 0;
+    background:
+        repeating-linear-gradient(180deg,
+            rgba(255, 255, 255, 0.02) 0 1px,
+            transparent 1px 3px),
+        #0d0e10;
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6);
+}
+
+.ultron-progress__log .ultron-progress__panel-heading {
+    border-bottom-color: rgba(var(--ultron-orange), 0.18);
+    color: rgba(var(--ultron-orange), 0.75);
+}
+
+.ultron-progress__log-lines {
+    flex: 1;
+    min-height: 0;
+
+    padding: 8px 4px;
+
+    overflow-y: auto;
+
+    scrollbar-color: rgba(var(--ultron-orange), 0.3) transparent;
+    scrollbar-width: thin;
+}
+
+.ultron-progress__log-entry {
+    padding: 3px 10px;
+
+    border-bottom: none;
+
+    color: #ffb764;
+    font-family: var(--font-monospace);
+    font-size: 0.76rem;
+    line-height: 1.5;
+
+    overflow: visible;
+}
+
+.ultron-progress__log-entry span:first-child {
+    color: rgba(var(--ultron-orange), 0.45);
+}
+
+.ultron-progress__log-entry--warning span:last-child {
+    color: #ffd66b;
+}
+
+.ultron-progress__log-entry--error span:last-child {
+    color: #ff6577;
+}
+
+.ultron-progress__log-empty {
+    color: rgba(var(--ultron-orange), 0.55);
+}
+
+.ultron-progress__log .ultron-progress__log-empty {
+    padding: 3px 10px;
+    font-family: var(--font-monospace);
+}
+
+.ultron-progress__cursor {
+    padding: 0 10px;
+
+    color: rgb(var(--ultron-orange));
+    font-family: var(--font-monospace);
+
+    animation: ultron-blink 1s steps(1) infinite;
+}
+
+@keyframes ultron-blink {
+    50% { opacity: 0; }
+}
+
+@media (max-width: 900px) {
+    .ultron-progress__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ultron-progress__metrics {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* --- 8. Q&A ------------------------------------------------------------ */
+
+.ultron-qa__querying {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+
+    padding: 10px 14px;
+
+    border-left: 2px solid rgb(var(--ultron-orange));
+    background: rgba(255, 255, 255, 0.04);
+
+    color: var(--ultron-page-text);
+    font-family: var(--font-monospace);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+
+    overflow: hidden;
+}
+
+/* a scan line sweeping across while Ultron searches */
+.ultron-qa__scan {
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(var(--ultron-orange), 0.18),
+        transparent);
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+
+    animation: ultron-scan 1.6s ease-in-out infinite;
+}
+
+@keyframes ultron-scan {
+    from { background-position: -60% 0; }
+    to { background-position: 160% 0; }
+}
+
+.ultron-qa__caret {
+    display: inline-block;
+
+    width: 0.45em;
+    height: 1em;
+    margin-left: 2px;
+
+    vertical-align: text-bottom;
+
+    background: rgb(var(--ultron-orange));
+
+    animation: ultron-blink 0.8s steps(1) infinite;
+}
+
+/* Citations glow in as they land */
+.ultron-qa__citation-badge {
+    background: #2a2d31;
+    color: #ffd9a8;
+
+    animation: ultron-citation-in 700ms ease-out;
+}
+
+.ultron-qa__citation-badge:hover {
+    background: rgb(var(--ultron-orange));
+    color: #1b1206;
+}
+
+@keyframes ultron-citation-in {
+    0% {
+        transform: scale(0.5);
+        background: rgb(var(--ultron-orange));
+        box-shadow: 0 0 14px rgba(var(--ultron-orange), 0.95);
+    }
+
+    60% {
+        transform: scale(1.12);
+    }
+
+    100% {
+        transform: none;
+        box-shadow: 0 0 0 rgba(var(--ultron-orange), 0);
+    }
+}
+
+
+/* --- 9. source network ---------------------------------------------- */
+
+.ultron-source-view {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.ultron-source-view__switch {
+    display: inline-flex;
+    align-self: flex-start;
+
+    border: 1px solid rgba(var(--ultron-orange), 0.35);
+}
+
+.ultron-source-view__option {
+    padding: 5px 14px;
+
+    border: none;
+    background: transparent;
+    color: var(--ultron-page-text);
+
+    font-family: var(--font-monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+
+    cursor: pointer;
+}
+
+.ultron-source-view__option--active {
+    background: rgb(var(--ultron-orange));
+    color: #1b1206;
+}
+
+.ultron-network {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.ultron-network__svg {
+    width: 100%;
+    max-height: 68vh;
+}
+
+.ultron-network__link {
+    stroke: rgba(var(--ultron-orange), 0.2);
+    stroke-width: 1;
+
+    transition: stroke 200ms ease, stroke-width 200ms ease;
+}
+
+.ultron-network__link--spoke {
+    stroke: rgba(201, 204, 211, 0.25);
+    stroke-dasharray: 4 4;
+}
+
+.ultron-network__link.is-lit {
+    stroke: rgba(var(--ultron-orange), 0.85);
+    stroke-width: 1.6;
+}
+
+.ultron-network__hub circle {
+    fill: #d7dbe0;
+    stroke: rgb(var(--ultron-orange));
+    stroke-width: 2;
+    filter: drop-shadow(0 0 12px rgba(var(--ultron-orange), 0.5));
+}
+
+.ultron-network__hub text {
+    fill: #1b1d20;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ultron-network__subtopic {
+    cursor: default;
+}
+
+.ultron-network__subtopic circle {
+    fill: #1d2024;
+    stroke: rgb(var(--ultron-orange));
+    stroke-width: 1.5;
+
+    transition: fill 200ms ease;
+}
+
+.ultron-network__subtopic text {
+    fill: rgb(var(--ultron-orange));
+    font-family: var(--font-monospace);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.ultron-network__subtopic.is-lit circle {
+    fill: rgb(var(--ultron-orange));
+}
+
+.ultron-network__subtopic.is-lit text:not(.ultron-network__subtopic-label) {
+    fill: #1b1206;
+}
+
+text.ultron-network__subtopic-label {
+    fill: #c9ccd3;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 500;
+    pointer-events: none;
+}
+
+/* Dense networks: labels only while hovered */
+.ultron-network__svg--dense text.ultron-network__subtopic-label {
+    opacity: 0;
+    transition: opacity 200ms ease;
+}
+
+.ultron-network__svg--dense .ultron-network__subtopic.is-lit text.ultron-network__subtopic-label {
+    opacity: 1;
+}
+
+.ultron-network__source circle {
+    fill: #c9cdd3;
+    stroke: rgba(20, 23, 26, 0.6);
+    stroke-width: 1;
+
+    transition: fill 200ms ease, transform 200ms ease;
+}
+
+.ultron-network__source text {
+    fill: #1b1d20;
+    font-family: var(--font-monospace);
+    font-size: 10px;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.ultron-network__source.is-lit circle {
+    fill: #eef0f3;
+}
+
+.ultron-network__source.is-hovered circle {
+    fill: rgb(var(--ultron-orange));
+    filter: drop-shadow(0 0 8px rgba(var(--ultron-orange), 0.8));
+}
+
+.ultron-network__source:focus-visible circle {
+    stroke: rgb(var(--ultron-orange));
+    stroke-width: 2.5;
+}
+
+.ultron-network__details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    min-height: 58px;
+    padding: 10px 14px;
+
+    border-left: 2px solid rgba(var(--ultron-orange), 0.6);
+    background: rgba(255, 255, 255, 0.04);
+
+    color: var(--ultron-page-text);
+}
+
+.ultron-network__details strong {
+    color: #e8eaed;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+}
+
+.ultron-network__details span {
+    font-size: 0.76rem;
+}
+
+.ultron-network__details-kicker {
+    font-family: var(--font-monospace);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.ultron-network__hint {
+    font-family: var(--font-monospace);
+    letter-spacing: 0.06em;
+}
+
+
+/* --- reduced motion -------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .ultron-card,
+    .ultron-window,
+    .ultron-progress__map,
+    .ultron-progress__log,
+    .ultron-qa__answer,
+    .ultron-curriculum__card,
+    .ultron-card::after,
+    .ultron-window::after,
+    .ultron-sources__item::after,
+    .ultron-emblem *,
+    .ultron-indicator::before,
+    .ultron-node__marker,
+    .ultron-qa__scan,
+    .ultron-qa__caret,
+    .ultron-qa__citation-badge,
+    .ultron-progress__cursor {
+        animation: none !important;
+    }
+}

@@ -1,7 +1,3 @@
-import {
-    useMemo,
-} from "react";
-
 import type {
     CSSProperties,
 } from "react";
@@ -9,7 +5,7 @@ import type {
 import "./liquid-core.css";
 
 
-// How energized the reactor's motion and glow should appear
+// How energized the reactor should appear
 export type LiquidCoreIntensity =
     | "calm"
     | "active"
@@ -21,148 +17,95 @@ interface LiquidCoreProps {
 
     // "R, G, B" triplet, e.g. "53, 231, 255"
     accent: string;
+
+    // True while JARVIS is generating or speaking a response — drives
+    // the sound-wave bars from a slow idle breath into an active
+    // equalizer
+    responding?: boolean;
+
+    // Whether to draw the sound-wave bars under the wordmark at all.
+    // The idle screen's core omits them (nothing is listening yet).
+    showWave?: boolean;
 }
 
 
-interface ReactorParticle {
-    id: number;
-    angle: number;
-    radius: number;
-    size: number;
-    opacity: number;
-    duration: number;
-    delay: number;
-}
+// Dark chamber at the center, carrying the "JARVIS" wordmark
+const HUB_RADIUS = 82;
+
+// Sound-wave equalizer bars, sitting just under the wordmark inside the
+// hub. Nine bars, each a rect scaled about its own centre in CSS.
+const WAVE_BARS = 9;
+const WAVE_BAR_WIDTH = 4;
+const WAVE_BAR_HEIGHT = 30;
+const WAVE_BAR_GAP = 8;
+const WAVE_CENTER_Y = 191;
 
 
-// Raise this to add more particles inside the core
-const PARTICLE_COUNT = 42;
-
-
-// Create stable particle positions for one mounted reactor
-function createParticles(): ReactorParticle[] {
-    return Array.from(
-        {
-            length: PARTICLE_COUNT,
-        },
-        (_, index) => ({
-            id: index,
-
-            angle:
-                Math.random() * 360,
-
-            radius:
-                18 +
-                Math.random() * 42,
-
-            size:
-                0.8 +
-                Math.random() * 2.2,
-
-            opacity:
-                0.22 +
-                Math.random() * 0.62,
-
-            duration:
-                20 +
-                Math.random() * 26,
-
-            delay:
-                Math.random() * -30,
-        }),
-    );
-}
-
-
-// Shared liquid-plasma reactor visual used by both the idle screen and
-// Mission Control, so JARVIS presents the same core everywhere
+// The JARVIS reactor core — a dark chamber carrying the JARVIS wordmark,
+// with a row of sound-wave bars beneath it that breathe slowly at rest
+// and animate into an equalizer while JARVIS is responding.
 export function LiquidCore({
     intensity,
     accent,
+    responding = false,
+    showWave = true,
 }: LiquidCoreProps) {
-    const particles = useMemo(
-        () => createParticles(),
-        [],
-    );
-
     const rootStyle = {
         "--reactor-accent": accent,
     } as CSSProperties;
+
+    const waveWidth = (WAVE_BARS - 1) * WAVE_BAR_GAP;
+    const firstBarX = 150 - waveWidth / 2 - WAVE_BAR_WIDTH / 2;
 
     return (
         <div
             className={[
                 "liquid-core",
                 `liquid-core--${intensity}`,
-            ].join(" ")}
+                responding ? "liquid-core--responding" : "",
+            ]
+                .filter(Boolean)
+                .join(" ")}
             style={rootStyle}
         >
-            {/* Wide, low-intensity atmospheric bloom */}
-            <span
-                className="liquid-core__ambient-glow"
-                aria-hidden="true"
-            />
-
-            {/* Core disc — flat, no internal glow */}
             <svg
                 className="liquid-core__halo"
                 viewBox="0 0 300 300"
                 aria-hidden="true"
             >
                 <circle
-                    className="liquid-core__glass-field"
+                    className="liquid-core__hub"
                     cx="150"
                     cy="150"
-                    r="84"
-                    fill="rgba(0, 3, 6, 0.97)"
+                    r={HUB_RADIUS}
                 />
+
+                <text
+                    className="liquid-core__wordmark"
+                    x="150"
+                    y="150"
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                >
+                    JARVIS
+                </text>
+
+                {showWave && (
+                    <g className="liquid-core__wave">
+                        {Array.from({ length: WAVE_BARS }, (_unused, index) => (
+                            <rect
+                                key={index}
+                                className="liquid-core__wave-bar"
+                                x={firstBarX + index * WAVE_BAR_GAP}
+                                y={WAVE_CENTER_Y - WAVE_BAR_HEIGHT / 2}
+                                width={WAVE_BAR_WIDTH}
+                                height={WAVE_BAR_HEIGHT}
+                                rx={WAVE_BAR_WIDTH / 2}
+                            />
+                        ))}
+                    </g>
+                )}
             </svg>
-
-
-            {/* Reactor particle chamber */}
-            <span
-                className="liquid-core__particle-field"
-                aria-hidden="true"
-            >
-                {particles.map((particle) => {
-                    const particleStyle = {
-                        "--particle-angle":
-                            `${particle.angle}deg`,
-
-                        "--particle-radius":
-                            `${particle.radius}px`,
-
-                        "--particle-size":
-                            `${particle.size}px`,
-
-                        "--particle-opacity":
-                            particle.opacity,
-
-                        "--particle-duration":
-                            `${particle.duration}s`,
-
-                        "--particle-delay":
-                            `${particle.delay}s`,
-                    } as CSSProperties;
-
-
-                    return (
-                        <span
-                            key={particle.id}
-                            className="liquid-core__particle-orbit"
-                            style={particleStyle}
-                        >
-                            <span className="liquid-core__particle" />
-                        </span>
-                    );
-                })}
-            </span>
-
-
-            {/* Reactor identity */}
-            <span className="liquid-core__label">
-                JARVIS
-            </span>
         </div>
     );
 }
