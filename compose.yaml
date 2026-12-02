@@ -58,8 +58,25 @@ services:
       - "8080"
       - "--ctx-size"
       - "8192"
+      # Hologram generation runs on Lightning AI now, so the local GPU is
+      # free for the LLM again. Set to 0 to hand the GPU back to a local
+      # 3D pipeline.
+      #
+      # Full GPU offload: Qwen3-4B has 36 layers, but an fp16 KV cache at
+      # this context only left room for ~20 alongside the weights in the
+      # 3050's 4 GB, leaving generation CPU-bound at ~15 tok/s. Flash
+      # attention plus an 8-bit KV cache roughly halves KV memory so
+      # every layer fits on the GPU (target ~50-80 tok/s). If llama.cpp
+      # reports CUDA out-of-memory on load, drop --ctx-size to 4096 or
+      # set --n-gpu-layers back to ~28.
       - "--n-gpu-layers"
-      - "20"
+      - "99"
+      - "--flash-attn"
+      - "on"
+      - "--cache-type-k"
+      - "q8_0"
+      - "--cache-type-v"
+      - "q8_0"
       - "--parallel"
       - "1"
 
